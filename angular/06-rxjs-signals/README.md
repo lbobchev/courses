@@ -77,6 +77,19 @@ products = toSignal(this.products$, { initialValue: [] });
 count$ = toObservable(this.count);
 ```
 
+### rxResource() — Observable → Resource
+
+If a loader returns an `Observable`, use `rxResource()` from `@angular/core/rxjs-interop`. It works like `resource()`, but it takes a `stream` function that returns an `Observable`. The Angular 22 release lists `resource()`, `rxResource()`, and `httpResource()` as stable ("Asynchronous Signals").
+
+```typescript
+results = rxResource({
+  params: () => this.term(),
+  stream: ({ params }) => this.http.get<Product[]>(`/api/search?q=${params}`)
+});
+```
+
+Prefer this to a manual `Subject` + `subscribe()` when you only need the latest result for the latest input. `switchMap` is still the right tool for a debounced stream of user events.
+
 ## WebSocket with RxJS
 
 ```typescript
@@ -97,3 +110,10 @@ ws.subscribe(msg => this.messages.set(msg));
 
 - `project/` — starter code with `// TODO:` markers
 - `solution/` — complete working solution
+
+## Sources
+
+- https://angular.dev/events/v22 — Angular v22 stabilizes Signal Forms, Asynchronous Signals, and Angular Aria (checked 2026-12-16)
+- https://angular.dev/guide/signals/resource — `params` option for `resource()` (checked 2026-12-16)
+- https://blog.ninja-squad.com/2026/06/03/what-is-new-angular-22.0 — third-party summary: `resource()`, `rxResource()`, `httpResource()` stable in v22 (checked 2026-12-16; not a primary source)
+- The exact `rxResource` option names (`params`, `stream`) are not confirmed on an official page in this check. The code in `solution/` does not use `rxResource`.

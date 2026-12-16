@@ -10,17 +10,17 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:application",
+          "builder": "@angular/build:application",
           "options": {
             "outputPath": "dist",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "server": "src/main.server.ts",
-            "polyfills": ["zone.js"],
-            "tsConfig": "tsconfig.json",
-            "assets": ["src/favicon.ico"],
-            "styles": ["src/styles.css"],
-            "scripts": []
+            "outputMode": "server",
+            "security": { "allowedHosts": ["localhost"] },
+            "ssr": { "entry": "src/server.ts" },
+            "tsConfig": "tsconfig.app.json",
+            "styles": ["src/styles.css"]
           },
           "configurations": {
             "production": { "budgets": [], "outputHashing": "all" },
@@ -29,12 +29,15 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular/build:dev-server",
           "configurations": {
             "production": { "buildTarget": "ticket-app:build:production" },
             "development": { "buildTarget": "ticket-app:build:development" }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test"
         }
       }
     }

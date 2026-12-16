@@ -4,7 +4,6 @@ import { Ticket, TICKET_STATUS_OPTIONS, TICKET_PRIORITY_OPTIONS } from './ticket
 
 @Component({
   selector: 'app-dashboard',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <div class="dashboard">

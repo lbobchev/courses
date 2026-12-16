@@ -58,13 +58,31 @@ effect(() => {
 
 Effects automatically track signal dependencies. Like subscribing to `INotifyPropertyChanged` but automatic.
 
+Rules for `effect()` in Angular 22:
+
+- Use `effect()` for side effects on non-reactive APIs, such as logging or a call to an outside library.
+- To derive state from other state, use `computed()`, `linkedSignal()`, or `resource()`. Prefer these tools to an effect that sets another signal.
+- An effect tracks only the signals that it reads before the first `await`. Read the signals first, then call `await`.
+- Wrap a read in `untracked()` if the effect must not depend on it.
+
+### linkedSignal()
+
+A `linkedSignal` is a writable signal that resets when its source signals change. It is stable since Angular 20.
+
+```typescript
+const options = signal(['small', 'large']);
+const selected = linkedSignal(() => options()[0]);
+selected.set('large');   // the user chooses a value
+options.set(['xl']);     // the source changes, so selected() is 'xl'
+```
+
 ## Signal-Based Inputs & Outputs
 
-Angular 21+ prefers signals for component communication:
+Angular 22 recommends signals for component communication:
 
 ```typescript
 // In the CHILD
-product = input<Product>();              // required input
+product = input.required<Product>();     // required input
 label = input('default label');          // input with default
 addToCart = output<Product>();           // output emitter
 
@@ -72,7 +90,14 @@ addToCart = output<Product>();           // output emitter
 <app-product-card [product]="item" (addToCart)="onAdd($event)" />
 ```
 
-This replaces the older `@Input()` / `@Output()` decorators.
+This replaces the older `@Input()` / `@Output()` decorators. Use `model()` for a two-way binding: the parent writes `[(level)]="levelSignal"`.
+
+### Signals and change detection in Angular 22
+
+- Zoneless change detection is the default since Angular 21. A signal change that a template reads schedules the update. The `zone.js` package is not in these projects.
+- The `OnPush` strategy is the default for components in Angular 22.
+- If you change a plain property (not a signal) in a callback, the template does not update. Use a signal.
+- `NgZone.onStable` and similar events never emit in a zoneless application. Use `afterNextRender` or `afterEveryRender` instead.
 
 ## Template Binding
 
@@ -100,3 +125,12 @@ In C#/Blazor, every `StateHasChanged()` call re-renders the entire component. Si
 
 - `project/` — starter code with `// TODO:` markers
 - `solution/` — complete working solution
+
+## Sources
+
+- https://angular.dev/guide/signals — `effect()` guidance, reads after `await` are not tracked, `untracked` (checked 2026-12-16)
+- https://angular.dev/api/core/linkedSignal — stable since v20.0 (checked 2026-12-16)
+- https://angular.dev/guide/components/inputs — `input.required()`, `model()` (checked 2026-12-16)
+- https://angular.dev/guide/zoneless — "Zoneless is the default in Angular v21+"; `NgZone` events never emit; remove `zone.js` (checked 2026-12-16)
+- https://angular.dev/api/core/ChangeDetectionStrategy — "OnPush is enabled by default" (checked 2026-12-16)
+- The Angular version that made `input()`, `output()`, and `model()` stable is not confirmed.

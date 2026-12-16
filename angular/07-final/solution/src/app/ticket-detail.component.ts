@@ -4,7 +4,6 @@ import { Ticket, TicketComment, TICKET_STATUS_OPTIONS } from './ticket.model';
 
 @Component({
   selector: 'app-ticket-detail',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <button class="back-btn" (click)="goBack()">← Back to Tickets</button>

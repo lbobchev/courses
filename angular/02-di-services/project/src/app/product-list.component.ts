@@ -6,7 +6,6 @@ import { Product } from './product.model';
 
 @Component({
   selector: 'app-product-list',
-  standalone: true,
   imports: [ProductCardComponent],
   template: `
     <h2>Products</h2>

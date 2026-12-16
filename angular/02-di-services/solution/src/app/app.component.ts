@@ -3,7 +3,6 @@ import { ProductListComponent } from './product-list.component';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [ProductListComponent],
   template: `
     <h1>Dependency Injection Demo</h1>

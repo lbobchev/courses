@@ -3,7 +3,6 @@ import { Product } from './product.model';
 
 @Component({
   selector: 'app-product-card',
-  standalone: true,
   template: `
     <div class="card">
       <img [src]="product().imageUrl" [alt]="product().name" />

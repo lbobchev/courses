@@ -4,7 +4,6 @@ import { Product } from './product.model';
 
 @Component({
   selector: 'app-product-list',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <h2>Product Catalog</h2>
@@ -43,6 +42,7 @@ import { Product } from './product.model';
 })
 export class ProductListComponent {
   // TODO: Create signal for products array
+  readonly products = signal<Product[]>([]);
   // TODO: Create signal for selected category (or null for all)
   // TODO: Create computed signal for filtered products
   // TODO: Add category list computed signal

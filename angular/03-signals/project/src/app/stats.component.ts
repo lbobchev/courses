@@ -2,7 +2,6 @@ import { Component, signal } from '@angular/core';
 
 @Component({
   selector: 'app-stats',
-  standalone: true,
   template: `
     <h2>Statistics</h2>
     <!-- TODO: Add input for new numbers -->

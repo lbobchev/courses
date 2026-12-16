@@ -3,7 +3,6 @@ import { SearchComponent } from './search.component';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [SearchComponent],
   template: `
     <h1>RxJS & Signals Interop</h1>

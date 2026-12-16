@@ -4,7 +4,6 @@ import { ProductCardComponent } from './product-card.component';
 
 @Component({
   selector: 'app-product-list',
-  standalone: true,
   imports: [ProductCardComponent],
   template: `
     <h2>Products</h2>

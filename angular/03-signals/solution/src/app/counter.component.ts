@@ -2,7 +2,6 @@ import { Component, computed, effect, signal } from '@angular/core';
 
 @Component({
   selector: 'app-counter',
-  standalone: true,
   template: `
     <h2>Counter</h2>
     <p>Count: <strong>{{ count() }}</strong></p>

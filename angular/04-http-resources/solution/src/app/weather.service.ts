@@ -1,8 +1,7 @@
-import { Injectable, inject, resource } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { WeatherForecast, OpenMeteoResponse, WEATHER_CODES } from './weather.model';
 import { map } from 'rxjs/operators';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 

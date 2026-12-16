@@ -4,7 +4,6 @@ import { Ticket } from './ticket.model';
 
 @Component({
   selector: 'app-ticket-list',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <div class="header">

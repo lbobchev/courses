@@ -7,7 +7,6 @@ import { CartService } from './cart.service';
 
 @Component({
   selector: 'app-product-list',
-  standalone: true,
   imports: [ProductCardComponent],
   template: `
     <div class="config-info">

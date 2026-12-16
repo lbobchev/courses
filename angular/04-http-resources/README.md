@@ -17,26 +17,33 @@ The Angular `HttpClient` is remarkably similar to `System.Net.Http.HttpClient`:
 
 ## Modern Angular HTTP Approaches
 
-### resource() (Angular 19+)
+### resource() (stable since Angular 22.0)
 
-A declarative way to handle async data with built-in loading/error states:
+A declarative way to handle async data with built-in loading/error states. The `params` function reads signals. When a signal changes, the loader runs again and Angular cancels the old call through `abortSignal`.
 
 ```typescript
 productResource = resource({
-  request: () => this.id(),
-  loader: ({ request: id }) => this.http.get<Product>(`/api/products/${id}`)
+  params: () => ({ id: this.id() }),
+  loader: ({ params, abortSignal }) =>
+    fetch(`/api/products/${params.id}`, { signal: abortSignal }).then(r => r.json() as Promise<Product>)
 });
 ```
 
-Provides reactive state: `productResource.value()`, `productResource.isLoading()`, `productResource.error()`.
+The loader must return a `Promise`. If your code has an `Observable`, wrap it with `firstValueFrom()`, or use `rxResource()`. If `params` returns `undefined`, the loader does not run and the status is `'idle'`.
 
-### httpResource() (Angular 22+)
+Reactive state: `productResource.value()`, `productResource.status()`, `productResource.error()`, `productResource.isLoading()`. The status is `'idle'`, `'loading'`, `'reloading'`, `'resolved'`, `'local'`, or `'error'`. Call `reload()` to run the loader again. If the status is `'error'`, `value()` throws, so check `hasValue()` first.
 
-Even simpler — dedicated for HTTP:
+Use `resource()` to read data, not to change data. A write call (`POST`) must not run in a loader.
+
+### httpResource() (stable since Angular 22.0)
+
+Even simpler — dedicated for HTTP. It goes through `HttpClient`, so your interceptors run:
 
 ```typescript
 productsResource = httpResource<Product[]>(() => '/api/products');
 ```
+
+The function can read signals. When a signal changes, the request runs again. `httpResource` reads JSON by default. Use `httpResource.text()` for a text response.
 
 ### toSignal()
 
@@ -95,3 +102,10 @@ This parallels C#'s Polly retry policies.
 
 - `project/` — starter code with `// TODO:` markers
 - `solution/` — complete working solution
+
+## Sources
+
+- https://angular.dev/guide/signals/resource — `params` and `loader`, the status values, `reload()`, SSR note on resource `id` (checked 2026-12-16)
+- https://angular.dev/api/core/resource — `resource` is stable since v22.0; it is for read operations (checked 2026-12-16)
+- https://angular.dev/api/common/http/httpResource — `httpResource` is stable since v22.0; JSON by default; `httpResource.text` (checked 2026-12-16)
+- The old option names `request` and `loader: ({ request })` are not in the current guide. The guide uses `params`. The version that renamed them is not confirmed.

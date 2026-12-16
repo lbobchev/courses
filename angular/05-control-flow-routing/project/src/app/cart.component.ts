@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-cart',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <h2>Shopping Cart</h2>

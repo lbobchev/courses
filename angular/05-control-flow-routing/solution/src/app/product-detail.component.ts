@@ -1,11 +1,9 @@
 import { Component, computed, input, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Product } from './product.model';
 
 @Component({
   selector: 'app-product-detail',
-  standalone: true,
-  imports: [RouterLink],
   template: `
     <button class="back-btn" (click)="goBack()">← Back to Products</button>
 

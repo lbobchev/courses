@@ -2,7 +2,6 @@ import { Component, computed, signal } from '@angular/core';
 
 @Component({
   selector: 'app-stats',
-  standalone: true,
   template: `
     <h2>Statistics</h2>
 

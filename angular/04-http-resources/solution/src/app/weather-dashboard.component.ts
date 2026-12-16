@@ -1,10 +1,10 @@
 import { Component, inject, signal, computed, resource } from '@angular/core';
 import { WeatherService } from './weather.service';
 import { DatePipe } from '@angular/common';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-weather-dashboard',
-  standalone: true,
   imports: [DatePipe],
   template: `
     <div class="controls">
@@ -83,9 +83,9 @@ export class WeatherDashboardComponent {
   });
 
   weatherResource = resource({
-    request: () => this.selectedLatLon(),
-    loader: ({ request: { lat, lon } }) =>
-      this.weatherService.getForecast(lat, lon)
+    params: () => this.selectedLatLon(),
+    loader: ({ params: { lat, lon } }) =>
+      firstValueFrom(this.weatherService.getForecast(lat, lon))
   });
 
   forecasts = computed(() => this.weatherResource.value() ?? []);

@@ -3,7 +3,6 @@ import { WeatherService } from './weather.service';
 
 @Component({
   selector: 'app-weather-dashboard',
-  standalone: true,
   template: `
     <h2>Forecast</h2>
 

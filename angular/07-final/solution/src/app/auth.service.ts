@@ -8,6 +8,7 @@ export class AuthService {
   readonly isLoggedIn = computed(() => this.userSignal() !== null);
 
   private loadUser(): User | null {
+    if (typeof localStorage === 'undefined') return null;
     const stored = localStorage.getItem('currentUser');
     return stored ? JSON.parse(stored) : null;
   }

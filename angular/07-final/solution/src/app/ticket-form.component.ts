@@ -5,7 +5,6 @@ import { Ticket, TICKET_PRIORITY_OPTIONS } from './ticket.model';
 
 @Component({
   selector: 'app-ticket-form',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <h2>{{ isEditing() ? 'Edit Ticket' : 'Create Ticket' }}</h2>

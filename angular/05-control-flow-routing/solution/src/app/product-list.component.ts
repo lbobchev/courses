@@ -1,11 +1,11 @@
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from './product.model';
+import { LazyHeavyComponent } from './lazy-heavy.component';
 
 @Component({
   selector: 'app-product-list',
-  standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, LazyHeavyComponent],
   template: `
     <h2>Product Catalog</h2>
 

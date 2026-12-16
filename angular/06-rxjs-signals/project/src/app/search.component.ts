@@ -4,7 +4,6 @@ import { RealtimeService } from './realtime.service';
 
 @Component({
   selector: 'app-search',
-  standalone: true,
   template: `
     <h2>Typeahead Search</h2>
 
@@ -59,7 +58,9 @@ export class SearchComponent {
   // TODO: Inject SearchService and RealtimeService
 
   // TODO: Create signal for search results
+  readonly results = signal<string[]>([]);
   // TODO: Create signal for isSearching
+  readonly isSearching = signal(false);
 
   // TODO: Create an RxJS Subject for search terms
   // TODO: Use fromEvent to capture input events

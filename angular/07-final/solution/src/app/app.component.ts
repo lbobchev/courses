@@ -4,7 +4,6 @@ import { AuthService } from './auth.service';
 
 @Component({
   selector: 'app-root',
-  standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <header>

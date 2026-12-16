@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-ticket-detail',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <button (click)="goBack()">← Back to Tickets</button>
@@ -27,5 +26,6 @@ export class TicketDetailComponent {
   // TODO: Get ticket ID from route params using input()
   // TODO: Fetch ticket details using resource/httpResource
   // TODO: Implement goBack() using Router
+  goBack(): void {}
   // TODO: Add status update functionality
 }

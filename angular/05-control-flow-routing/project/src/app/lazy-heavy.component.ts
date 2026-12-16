@@ -2,11 +2,10 @@ import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-lazy-heavy',
-  standalone: true,
   template: `
     <div class="heavy">
       <h3>📊 Analytics Dashboard</h3>
-      <p>This component was lazy-loaded using @@defer.</p>
+      <p>This component was lazy-loaded using &#64;defer.</p>
       <div class="stats">
         <div class="stat">
           <span class="value">1,234</span>

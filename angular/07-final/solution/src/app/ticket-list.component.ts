@@ -5,7 +5,6 @@ import { Ticket, TICKET_STATUS_OPTIONS } from './ticket.model';
 
 @Component({
   selector: 'app-ticket-list',
-  standalone: true,
   imports: [RouterLink, FormsModule],
   template: `
     <div class="header">

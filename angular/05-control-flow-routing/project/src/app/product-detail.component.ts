@@ -4,7 +4,6 @@ import { Product } from './product.model';
 
 @Component({
   selector: 'app-product-detail',
-  standalone: true,
   imports: [RouterLink],
   template: `
     <button (click)="goBack()">← Back to Products</button>
@@ -22,4 +21,8 @@ import { Product } from './product.model';
 export class ProductDetailComponent {
   // TODO: Use input.required() to get the route param ':id'
   // TODO: Find product by id from a product list
+
+  goBack(): void {
+    // TODO: Navigate to /products with the Router
+  }
 }

@@ -1,10 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-ticket-form',
-  standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   template: `
     <h2>{{ isEditing() ? 'Edit Ticket' : 'Create Ticket' }}</h2>
@@ -39,8 +38,10 @@ import { RouterLink } from '@angular/router';
 })
 export class TicketFormComponent {
   // TODO: Check if editing (has :id param) or creating
+  readonly isEditing = signal(false);
   // TODO: Create FormGroup with controls and validators
   // TODO: Implement onSubmit() that calls service
+  onSubmit(): void {}
   // TODO: On edit, load existing ticket data and patch form
   // TODO: Navigate back on success
 }

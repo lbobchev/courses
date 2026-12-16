@@ -6,7 +6,6 @@ import { RealtimeService } from './realtime.service';
 
 @Component({
   selector: 'app-search',
-  standalone: true,
   imports: [],
   template: `
     <h2>Typeahead Search</h2>

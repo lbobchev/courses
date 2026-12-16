@@ -7,10 +7,12 @@ Angular's DI system is one of its defining features — it feels immediately fam
 
 | C# / ASP.NET Core | Angular |
 |-------------------|---------|
-| `services.AddSingleton<T>()` | `@Injectable({ providedIn: 'root' })` |
-| `services.AddScoped<T>()` | `@Injectable({ providedIn: 'any' })` |
-| `services.AddTransient<T>()` | component-level `providers: [T]` |
-| Constructor injection | Constructor injection OR `inject()` function |
+| `services.AddSingleton<T>()` | `@Service()` or `@Injectable({ providedIn: 'root' })` |
+| `services.AddScoped<T>()` | `providers: [T]` on a route (one instance for each route injector) |
+| `services.AddTransient<T>()` | component-level `providers: [T]` (one instance for each component) |
+| Constructor injection | `inject()` function (preferred) OR constructor injection |
+
+`providedIn: 'any'` is not the same as `AddScoped`. It gives one instance for each lazy-loaded injector.
 
 ## Injectable Services
 
@@ -29,9 +31,22 @@ services.AddSingleton<LoggerService>();
 
 The `providedIn: 'root'` makes the service available app-wide as a singleton.
 
+### The @Service() decorator (Angular 22)
+
+Angular 22 has a shorter form. The decorator `@Service()` is a shorthand for `@Injectable({ providedIn: 'root' })`.
+
+```typescript
+@Service()
+export class LoggerService {
+  log(message: string) { console.log(message); }
+}
+```
+
+The angular.dev guide calls this "the recommended approach for most services". A service that uses `@Service()` gets its dependencies with `inject()`, not with constructor parameters. The services in this course use `@Injectable({ providedIn: 'root' })`. Both forms work in Angular 22.
+
 ## Injecting Services
 
-### Constructor Injection (classic, most like C#)
+### Constructor Injection (classic, most like C#, not preferred in Angular 22)
 
 ```typescript
 @Component({ ... })
@@ -62,7 +77,7 @@ export class ProductListComponent {
 }
 ```
 
-The `inject()` function is the **functional** approach — no constructor needed. This is preferred in Angular 21+ for its simplicity.
+The `inject()` function is the **functional** approach — no constructor needed. The Angular 22 style guide says: "Prefer using the inject function over injecting constructor parameters." The reasons are readability, type inference, and no split between a field and its assignment.
 
 ## Hierarchical Injectors
 
@@ -107,3 +122,11 @@ Components consume this signal — any change auto-updates the template.
 
 - `project/` — starter code with `// TODO:` markers
 - `solution/` — complete working solution
+
+## Sources
+
+- https://angular.dev/guide/di — `@Service()` is a shorthand for `@Injectable({ providedIn: 'root' })`; `inject()` works in a field initializer or a constructor (checked 2026-12-16)
+- https://angular.dev/style-guide — "Prefer using the inject function over injecting constructor parameters" (checked 2026-12-16)
+- https://angular.dev/api/core/Injectable — `providedIn` accepts `'root'`, `'platform'`, `'any'`, a type, or `null` (checked 2026-12-16)
+- The Angular version that added `@Service()` is not confirmed. The API page for `@Service` shows no stability label.
+- The meaning of `'any'` (one instance for each lazy-loaded injector) is from the Angular documentation and is not re-checked on the pages above.
