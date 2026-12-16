@@ -1,0 +1,29 @@
+name: deploy
+on:
+  pull_request_target:
+    types: [opened]
+  push:
+    branches: [main]
+env:
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions: write-all
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: docker://alpine:3.20
+      - name: Greet
+        run: echo "Building ${{ github.event.pull_request.title }}"
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: docker/build-push-action@main
+      - uses: example/cloud-login@0123456789abcdef0123456789abcdef01234567
+        with:
+          client-id: example
+          client-secret: ${{ secrets.AZURE_CLIENT_SECRET }}
+      - run: ./release.sh "${{ github.head_ref }}"

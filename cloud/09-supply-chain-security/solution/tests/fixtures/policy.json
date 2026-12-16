@@ -1,0 +1,4 @@
+{
+  "builder_id": "https://example.com/builders/hosted-runner",
+  "source_repository": "https://github.com/example-org/example-repo"
+}

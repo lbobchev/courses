@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: legacy
+  labels:
+    app.kubernetes.io/name: legacy
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: legacy
+  template:
+    metadata:
+      labels:
+        app: legacy
+    spec:
+      containers:
+        - name: web
+          image: registry.example.com/shop/legacy:latest
+          securityContext:
+            privileged: true
+        - name: sidecar
+          image: registry.example.com/shop/proxy
+          resources:
+            requests:
+              cpu: 50m
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: debug
+  labels:
+    app.kubernetes.io/name: debug
+    app.kubernetes.io/instance: debug-1
+    app.kubernetes.io/version: "1"
+spec:
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: shell
+      image: busybox:1.37
+      readinessProbe:
+        exec:
+          command: ["true"]
+      livenessProbe:
+        exec:
+          command: ["true"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi
+        limits:
+          memory: 32Mi
+      securityContext:
+        allowPrivilegeEscalation: false

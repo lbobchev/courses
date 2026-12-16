@@ -1,0 +1,8 @@
+ChargePeriodStart,ChargePeriodEnd,BillingCurrency,ChargeCategory,ServiceName,ResourceId,BilledCost,EffectiveCost,ConsumedQuantity,ConsumedUnit,Tags
+2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,EUR,Usage,Compute,vm-001,120.00,100.00,720,Hours,"{""team"": ""payments"", ""env"": ""prod""}"
+2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,EUR,Usage,Compute,vm-002,80.00,80.00,720,Hours,"{""team"": ""search"", ""env"": ""prod""}"
+2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,EUR,Usage,Storage,bucket-001,30.00,30.00,1500,GB-Months,"{""team"": ""payments""}"
+2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,EUR,Usage,Network,lb-001,20.00,20.00,300,GB,
+2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,EUR,Usage,Database,db-001,200.00,200.00,720,Hours,"{""team"": ""search"", ""env"": ""prod""}"
+2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,EUR,Usage,Compute,vm-003,50.00,50.00,720,Hours,"{""env"": ""dev""}"
+2026-11-01T00:00:00Z,2026-12-01T00:00:00Z,EUR,Tax,Tax,,10.50,10.50,,,{}

@@ -1,0 +1,67 @@
+{
+  "format_version": "1.0",
+  "resource_changes": [
+    {
+      "address": "aws_s3_bucket.assets",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "assets",
+      "change": {
+        "actions": ["update"],
+        "before": {"bucket": "example-assets", "acl": "private", "tags": {"owner": "web", "cost-center": "cc-200"}},
+        "after": {"bucket": "example-assets", "acl": "public-read", "tags": {"owner": "web", "cost-center": "cc-200"}}
+      }
+    },
+    {
+      "address": "aws_security_group.admin",
+      "mode": "managed",
+      "type": "aws_security_group",
+      "name": "admin",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {
+          "name": "admin",
+          "ingress": [
+            {"from_port": 0, "to_port": 1024, "protocol": "tcp", "cidr_blocks": ["0.0.0.0/0"]},
+            {"from_port": 3389, "to_port": 3389, "protocol": "tcp", "ipv6_cidr_blocks": ["::/0"]}
+          ],
+          "tags": {"owner": "web"}
+        }
+      }
+    },
+    {
+      "address": "aws_ebs_volume.scratch",
+      "mode": "managed",
+      "type": "aws_ebs_volume",
+      "name": "scratch",
+      "change": {
+        "actions": ["create"],
+        "before": null,
+        "after": {"size": 10, "encrypted": false, "tags": null}
+      }
+    },
+    {
+      "address": "aws_db_instance.main",
+      "mode": "managed",
+      "type": "aws_db_instance",
+      "name": "main",
+      "change": {
+        "actions": ["delete", "create"],
+        "before": {"identifier": "main", "tags": {"owner": "data", "cost-center": "cc-300"}},
+        "after": {"identifier": "main", "tags": {"owner": "data", "cost-center": "cc-300"}}
+      }
+    },
+    {
+      "address": "aws_instance.old",
+      "mode": "managed",
+      "type": "aws_instance",
+      "name": "old",
+      "change": {
+        "actions": ["delete"],
+        "before": {"ami": "ami-0123456789abcdef0", "tags": {}},
+        "after": null
+      }
+    }
+  ]
+}

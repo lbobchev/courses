@@ -1,0 +1,34 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@0123456789abcdef0123456789abcdef01234567
+      - uses: docker://alpine@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      - name: Greet
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: echo "Building $TITLE"
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: docker/build-push-action@0123456789abcdef0123456789abcdef01234567
+      - uses: example/cloud-login@0123456789abcdef0123456789abcdef01234567
+        with:
+          client-id: example
+          audience: api://example
+      - name: Release
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: ./release.sh "$BRANCH"
