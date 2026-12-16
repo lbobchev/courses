@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+usage() {
+  echo "usage: peek FILE START [END]" >&2
+  exit 2
+}
+
+is_binary() {
+  local total clean
+  total=$(head -c 8192 -- "$1" | wc -c)
+  clean=$(head -c 8192 -- "$1" | tr -d '\000' | wc -c)
+  [ "$total" -ne "$clean" ]
+}
+
+[ $# -ge 2 ] && [ $# -le 3 ] || usage
+file=$1
+start=$2
+end=${3:-$((start + 19))}
+case $start$end in
+  '' | *[!0-9]*) usage ;;
+esac
+{ [ "$start" -ge 1 ] && [ "$end" -ge "$start" ]; } || usage
+if [ ! -f "$file" ] || [ ! -r "$file" ]; then
+  echo "peek: cannot read $file" >&2
+  exit 1
+fi
+if is_binary "$file"; then
+  echo "peek: $file looks binary" >&2
+  exit 3
+fi
+awk -v s="$start" -v e="$end" -v w=80 '
+  NR >= s {
+    line = $0
+    if (length(line) > w) line = substr(line, 1, w) "..."
+    printf "%5d| %s\n", NR, line
+  }
+  NR >= e { exit }
+  END { if (NR < s) exit 4 }
+' "$file"
+code=$?
+if [ "$code" -eq 4 ]; then
+  echo "peek: $file has fewer than $start lines" >&2
+fi
+exit "$code"

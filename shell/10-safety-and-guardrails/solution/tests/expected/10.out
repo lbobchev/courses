@@ -1,0 +1,6 @@
+refused: empty path
+exit: 3
+refused: path is SAFE_ROOT
+exit: 3
+refused: outside SAFE_ROOT: /
+exit: 3

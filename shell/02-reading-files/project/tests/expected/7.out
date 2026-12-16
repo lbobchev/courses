@@ -1,0 +1,4 @@
+lines.txt: text
+empty.txt: text
+binary.bin: binary
+utf8.txt: text

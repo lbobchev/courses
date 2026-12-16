@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+if [ $# -ne 1 ]; then
+  echo "usage: logreport FILE" >&2
+  exit 2
+fi
+if [ ! -r "$1" ]; then
+  echo "logreport: cannot read $1" >&2
+  exit 1
+fi
+awk '
+  NF != 6 { bad++; next }
+  {
+    n++
+    ips[$1] = 1
+    paths[$3]++
+    bytes += $5
+    if ($4 >= 500) err++
+  }
+  END {
+    uniq = 0
+    for (i in ips) uniq++
+    top = "none"
+    max = 0
+    for (p in paths) if (paths[p] > max || (paths[p] == max && p < top)) { max = paths[p]; top = p }
+    rate = n ? err * 100 / n : 0
+    printf "requests: %d\n", n
+    printf "unique ips: %d\n", uniq
+    printf "errors (status >= 500): %d (%.1f%%)\n", err, rate
+    if (max > 0) printf "top path: %s (%d)\n", top, max; else print "top path: none"
+    printf "bytes total: %d\n", bytes
+    if (bad > 0) printf "logreport: skipped %d malformed lines\n", bad > "/dev/stderr"
+  }
+' "$1"

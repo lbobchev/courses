@@ -1,0 +1,2 @@
+lines.txt: ends with newline
+no_newline.txt: missing final newline

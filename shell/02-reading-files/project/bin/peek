@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# TODO(12): usage "peek FILE START [END]" (END defaults to START+19). Print each line as "%5d| %s".
+# TODO(12): exit 2 for a wrong call, 1 for an unreadable file, 3 for a binary file, 4 when START is past the end of the file.
+# TODO(12): cut a line longer than 80 bytes to 80 bytes and add "...". Stop reading at END.
+echo TODO

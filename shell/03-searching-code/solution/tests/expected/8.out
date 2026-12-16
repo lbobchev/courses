@@ -1,0 +1,7 @@
+src/main.py-18-    if len(argv) < 2:
+src/main.py:19:        raise ValueError("missing config path")
+src/main.py-20-    config = parse_config(argv[1])
+--
+src/util.py-5-    if not text:
+src/util.py:6:        raise ValueError("empty text")
+src/util.py-7-    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")

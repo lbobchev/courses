@@ -1,0 +1,2 @@
+endpoint=https://new.example.com/v2
+backup=https://new.example.com/v2/backup

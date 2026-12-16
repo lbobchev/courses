@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+if [ $# -ne 1 ]; then
+  echo "usage: jsonreport FILE" >&2
+  exit 2
+fi
+if [ ! -r "$1" ]; then
+  echo "jsonreport: cannot read $1" >&2
+  exit 1
+fi
+if ! jq -e 'type == "array"' "$1" >/dev/null 2>&1; then
+  echo "jsonreport: $1 is not a valid JSON array" >&2
+  exit 2
+fi
+jq -r '
+  "events: \(length)",
+  "errors: \(map(select(.level == "error")) | length)",
+  "users: \(map(.user) | unique | join(","))",
+  (if length == 0 then "slowest: none" else (max_by(.ms) | "slowest: \(.id) (\(.ms) ms)") end),
+  (if length == 0 then "avg ms: 0.0" else "avg ms: \((map(.ms) | add / length) * 10 | round / 10 | tostring | if test("\\.") then . else . + ".0" end)" end)
+' "$1"

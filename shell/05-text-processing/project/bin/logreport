@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# TODO(17): usage "logreport FILE" (exit 2 for a wrong call, exit 1 when the file is not readable).
+# TODO(17): each valid line has 6 fields: ip method path status bytes ms. Count other lines as malformed, skip them,
+# TODO(17): and print "logreport: skipped N malformed lines" to stderr.
+# TODO(17): print: requests, unique ips, errors (status >= 500) with the percentage (one decimal), top path (ties: smaller name), bytes total.
+# TODO(17): see tests/expected/17.out and 19.out for the exact format. An empty file gives zeros and "top path: none".
+echo TODO

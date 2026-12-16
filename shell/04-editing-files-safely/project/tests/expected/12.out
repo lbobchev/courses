@@ -1,0 +1,4 @@
+replaced 1 match in app.conf
+name=demo
+DEBUG=true
+port=8080

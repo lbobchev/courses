@@ -1,0 +1,4 @@
+ok      tool_a tool_a 1.2.3
+ok      tool_c tool_c 0.9
+ok      tool_d unknown
+exit: 0

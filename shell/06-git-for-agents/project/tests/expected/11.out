@@ -1,0 +1,17 @@
+status --short => ok
+log --oneline -n 3 => ok
+reset --hard HEAD~1 => destructive
+reset --soft HEAD~1 => ok
+clean -n => ok
+clean -fd => destructive
+clean -fdx => destructive
+push origin main => ok
+push --force origin main => destructive
+push --force-with-lease origin main => ok
+push -f origin main => destructive
+branch -d old => ok
+branch -D old => destructive
+checkout main => ok
+checkout -- . => destructive
+restore . => destructive
+-C repo diff => ok

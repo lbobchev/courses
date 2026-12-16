@@ -1,0 +1,2 @@
+Design notes
+The parse_config function reads a file.

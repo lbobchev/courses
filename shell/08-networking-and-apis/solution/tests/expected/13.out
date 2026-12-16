@@ -1,0 +1,6 @@
+> GET /auth?token=***&page=2 HTTP/1.1
+> Host: 127.0.0.1
+> Authorization: Bearer ***
+> Accept: */*
+< HTTP/1.1 200 OK
+< Content-Type: application/json

@@ -1,0 +1,4 @@
+scripts/a.sh
+scripts/c.sh
+scripts/a.sh:2:sudo apt-get install -y example-package
+scripts/c.sh:2:sudo -n true || exit 1

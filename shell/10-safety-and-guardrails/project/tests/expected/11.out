@@ -1,0 +1,3 @@
+refused: outside SAFE_ROOT: outside/b.txt
+exit: 3
+a.txt

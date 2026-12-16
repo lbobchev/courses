@@ -1,0 +1,4 @@
+usage: replace_once FILE OLD NEW
+exit: 2
+replace_once: cannot read missing.txt
+exit: 4

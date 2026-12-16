@@ -1,0 +1,6 @@
+logreport: skipped 1 malformed lines
+requests: 2
+unique ips: 2
+errors (status >= 500): 1 (50.0%)
+top path: /a (1)
+bytes total: 576

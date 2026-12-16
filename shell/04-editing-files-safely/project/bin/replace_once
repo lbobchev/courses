@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# TODO(12): usage "replace_once FILE OLD NEW" (exit 2 for a wrong call or an empty OLD).
+# TODO(12): exit 4 when the file is not readable or has a NUL byte.
+# TODO(12): count the literal (not regex) matches of OLD. Exit 1 for 0 matches and 3 for more than 1. Change nothing then.
+# TODO(12): write the result to a temp file in the same folder, copy the mode with chmod --reference, then mv over the file.
+# TODO(12): keep a missing final newline. On success print "replaced 1 match in FILE".
+echo TODO

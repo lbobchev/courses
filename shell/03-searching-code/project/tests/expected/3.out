@@ -1,0 +1,4 @@
+docs/notes.txt
+src/main.py
+tests/test_main.py
+vendor/lib.py

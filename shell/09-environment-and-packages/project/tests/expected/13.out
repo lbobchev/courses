@@ -1,0 +1,3 @@
+ok      tool_a tool_a 1.2.3
+missing tool_missing_xyz
+exit: 1

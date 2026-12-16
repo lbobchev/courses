@@ -1,0 +1,6 @@
+ask
+exit: 1
+allow
+pipeline of read-only commands passes
+allow
+variable prefix is skipped

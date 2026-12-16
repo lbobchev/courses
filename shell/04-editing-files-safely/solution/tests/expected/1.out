@@ -1,0 +1,4 @@
+name=demo
+DEBUG=true
+port=8080
+DEBUG=false

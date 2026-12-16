@@ -1,0 +1,10 @@
+[
+  {"id": 1, "user": "alice", "level": "info", "ms": 120, "tag": "web"},
+  {"id": 2, "user": "bob", "level": "error", "ms": 900, "tag": "db"},
+  {"id": 3, "user": "alice", "level": "error", "ms": 300},
+  {"id": 4, "user": "carol", "level": "info", "ms": 50, "tag": "web"},
+  {"id": 5, "user": "bob", "level": "warn", "ms": 210, "tag": "web"},
+  {"id": 6, "user": "alice", "level": "info", "ms": 70, "tag": "cli"},
+  {"id": 7, "user": "carol", "level": "error", "ms": 400, "tag": "db"},
+  {"id": 8, "user": "bob", "level": "info", "ms": 100}
+]

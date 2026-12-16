@@ -1,0 +1,6 @@
+build/bundle.js
+docs/notes.txt
+node_modules/pkg/index.js
+src/main.py
+tests/test_main.py
+vendor/lib.py

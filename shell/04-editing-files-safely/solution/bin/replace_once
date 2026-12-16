@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -uo pipefail
+shopt -u patsub_replacement 2>/dev/null
+
+if [ $# -ne 3 ] || [ -z "$2" ]; then
+  echo "usage: replace_once FILE OLD NEW" >&2
+  exit 2
+fi
+file=$1
+shown=$1
+old=$2
+new=$3
+
+if [ ! -f "$file" ] || [ ! -r "$file" ]; then
+  echo "replace_once: cannot read $file" >&2
+  exit 4
+fi
+file=$(readlink -f -- "$file")
+if [ "$(tr -d '\000' <"$file" | wc -c)" -ne "$(wc -c <"$file")" ]; then
+  echo "replace_once: $shown looks binary" >&2
+  exit 4
+fi
+
+content=$(cat -- "$file"; printf x)
+content=${content%x}
+rest=${content//"$old"/}
+count=$(((${#content} - ${#rest}) / ${#old}))
+if [ "$count" -eq 0 ]; then
+  echo "replace_once: no match in $shown" >&2
+  exit 1
+fi
+if [ "$count" -gt 1 ]; then
+  echo "replace_once: $count matches in $shown, expected 1" >&2
+  exit 3
+fi
+
+tmp=$(mktemp "$(dirname -- "$file")/.replace_once.XXXXXX") || exit 4
+trap 'rm -f "$tmp"' EXIT
+printf '%s' "${content/"$old"/"$new"}" >"$tmp"
+chmod --reference="$file" -- "$tmp"
+mv -- "$tmp" "$file"
+echo "replaced 1 match in $shown"

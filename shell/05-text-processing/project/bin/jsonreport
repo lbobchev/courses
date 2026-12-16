@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# TODO(18): usage "jsonreport FILE" (exit 2 for a wrong call, exit 1 when the file is not readable).
+# TODO(18): exit 2 with a message on stderr when the file is not a valid JSON array.
+# TODO(18): print: events, errors (level error), users (unique, sorted, comma separated), slowest (id and ms), avg ms (one decimal).
+# TODO(18): see tests/expected/21.out and 22.out for the exact format. An empty array gives "slowest: none" and "avg ms: 0.0".
+echo TODO

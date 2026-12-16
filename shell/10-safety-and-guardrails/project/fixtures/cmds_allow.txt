@@ -1,0 +1,15 @@
+ls -la
+cat README.md
+head -n 5 data.txt
+grep -rn TODO src
+rg -n main src
+git status --short
+git diff --stat
+git log --oneline -n 5
+find . -name '*.py'
+sed -n '1,10p' file.txt
+sort data.txt | uniq -c
+jq .name package.json
+pwd
+ls 2>&1
+cat a.txt 2>/dev/null

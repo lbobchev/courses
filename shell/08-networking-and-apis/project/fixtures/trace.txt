@@ -1,0 +1,6 @@
+> GET /auth?token=abc123example&page=2 HTTP/1.1
+> Host: 127.0.0.1
+> Authorization: Bearer example-token-123
+> Accept: */*
+< HTTP/1.1 200 OK
+< Content-Type: application/json

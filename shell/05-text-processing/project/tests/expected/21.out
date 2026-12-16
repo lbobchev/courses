@@ -1,0 +1,5 @@
+events: 8
+errors: 3
+users: alice,bob,carol
+slowest: 2 (900 ms)
+avg ms: 268.8

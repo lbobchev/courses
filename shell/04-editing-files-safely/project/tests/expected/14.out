@@ -1,0 +1,4 @@
+replace_once: 2 matches in dup.txt, expected 1
+exit: 3
+x=1
+x=2

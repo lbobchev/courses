@@ -1,0 +1,2 @@
+usage: peek FILE START [END]
+exit: 2

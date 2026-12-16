@@ -1,0 +1,8 @@
+--- a/target.txt
++++ b/target.txt
+@@ -1,4 +1,4 @@
+ alpha
+ beta
+-XXXX
++YYYY
+ delta

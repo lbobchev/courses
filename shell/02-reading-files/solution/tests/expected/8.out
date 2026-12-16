@@ -1,0 +1,3 @@
+lines.txt: valid
+utf8.txt: valid
+latin1.txt: invalid

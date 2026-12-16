@@ -1,0 +1,5 @@
+requests: 12
+unique ips: 4
+errors (status >= 500): 2 (16.7%)
+top path: /api/items (5)
+bytes total: 6688

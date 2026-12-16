@@ -1,0 +1,4 @@
+timeout waiting for the port
+exit: 1
+ready
+stopped (TERM)

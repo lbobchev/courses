@@ -1,0 +1,2 @@
+endpoint=http://old.example.com/api
+backup=http://old.example.com/api/backup

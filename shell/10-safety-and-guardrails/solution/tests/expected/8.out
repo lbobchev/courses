@@ -1,0 +1,6 @@
+refused: outside SAFE_ROOT: root/../outside/b.txt
+exit: 3
+refused: outside SAFE_ROOT: root/link/b.txt
+exit: 3
+trashed link -> .trash/link.1
+b.txt

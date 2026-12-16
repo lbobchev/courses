@@ -1,0 +1,4 @@
+APP_API_KEY=***
+APP_DB_PASSWORD=***
+APP_MODE=test
+APP_NAME=demo

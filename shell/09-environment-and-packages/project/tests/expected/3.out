@@ -1,0 +1,5 @@
+cd: builtin
+ls: file
+ll: function
+if: keyword
+nosuchtool_xyz: 

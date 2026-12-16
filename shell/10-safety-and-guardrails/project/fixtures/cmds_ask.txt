@@ -1,0 +1,17 @@
+rm file.txt
+rm -r build
+touch new.txt
+mkdir out
+cp a b
+mv a b
+sed -i s/a/b/ file
+find . -name '*.tmp' -delete
+find . -type f -exec rm {} +
+echo hi > out.txt
+git commit -m wip
+git push origin main
+npm install
+python3 script.py
+make build
+curl https://example.invalid/data.json
+ls $(pwd)
