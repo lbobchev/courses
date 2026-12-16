@@ -1,0 +1,10 @@
+# one problem per entry
+tinyjson>=2.4
+gridparse==0.9.3
+quickcsv==1.2.0 \
+    --hash=md5:0123456789abcdef0123456789abcdef
+acme-http @ https://example.invalid/acme_http-1.0.tar.gz
+tinyjsom==2.4.1 \
+    --hash=sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+wildcard==1.* \
+    --hash=sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210

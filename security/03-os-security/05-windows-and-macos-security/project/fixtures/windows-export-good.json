@@ -1,0 +1,24 @@
+{
+  "platform": "windows",
+  "host": "ws-demo-01",
+  "settings": {
+    "uac.enable_lua": 1,
+    "uac.filter_administrator_token": 1,
+    "uac.consent_prompt_admin": 2,
+    "uac.consent_prompt_user": 0,
+    "uac.prompt_on_secure_desktop": 1,
+    "uac.ui_access_secure_desktop": 0,
+    "smb1.server_enabled": false,
+    "asr.lsass_credential_theft": "Block",
+    "asr.office_child_process": "Block",
+    "asr.obfuscated_scripts": "Warn",
+    "asr.psexec_wmi": "Audit",
+    "bitlocker.os_drive_protection": "On",
+    "bitlocker.recovery_key_escrowed": true,
+    "bitlocker.tpm_pin": true,
+    "appcontrol.mode": "Enforced",
+    "account.lockout_threshold": 5,
+    "account.min_password_length": 14,
+    "local.note_build": "26100"
+  }
+}

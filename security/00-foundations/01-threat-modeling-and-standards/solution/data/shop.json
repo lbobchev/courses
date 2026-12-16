@@ -1,0 +1,89 @@
+{
+  "name": "Shop",
+  "elements": [
+    {
+      "id": "customer",
+      "type": "external"
+    },
+    {
+      "id": "web",
+      "type": "process"
+    },
+    {
+      "id": "orders_db",
+      "type": "datastore"
+    }
+  ],
+  "flows": [
+    {
+      "id": "f1",
+      "from": "customer",
+      "to": "web"
+    },
+    {
+      "id": "f2",
+      "from": "web",
+      "to": "orders_db"
+    },
+    {
+      "id": "f3",
+      "from": "web",
+      "to": "payments"
+    }
+  ],
+  "threats": [
+    {
+      "flow": "f1",
+      "stride": "S",
+      "status": "mitigated",
+      "mitigation": "Session token bound to the user"
+    },
+    {
+      "flow": "f1",
+      "stride": "T",
+      "status": "mitigated",
+      "mitigation": "TLS and signed requests"
+    },
+    {
+      "flow": "f1",
+      "stride": "R",
+      "status": "mitigated",
+      "mitigation": "Audit log of each order"
+    },
+    {
+      "flow": "f1",
+      "stride": "I",
+      "status": "mitigated",
+      "mitigation": "Encrypt in transit; field-level access control"
+    },
+    {
+      "flow": "f1",
+      "stride": "D",
+      "status": "mitigated",
+      "mitigation": "Rate limit per client"
+    },
+    {
+      "flow": "f1",
+      "stride": "E",
+      "status": "mitigated",
+      "mitigation": "Server-side role check"
+    },
+    {
+      "flow": "f2",
+      "stride": "S",
+      "status": "mitigated",
+      "mitigation": "Database account per service"
+    },
+    {
+      "flow": "f2",
+      "stride": "T",
+      "status": "mitigated",
+      "mitigation": "Parameterized queries"
+    },
+    {
+      "flow": "f2",
+      "stride": "I",
+      "status": "accepted"
+    }
+  ]
+}

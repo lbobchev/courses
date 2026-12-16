@@ -1,0 +1,14 @@
+{
+  "platform": "macos",
+  "host": "mac-demo-02",
+  "settings": {
+    "mac.gatekeeper_enabled": false,
+    "mac.filevault_on": false,
+    "mac.firewall_enabled": true,
+    "mac.guest_account_disabled": true,
+    "mac.remote_login_disabled": false,
+    "mac.auto_update_check": true,
+    "mac.screensaver_idle_seconds": 3600,
+    "mac.boot_security": "reduced"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "platform": "macos",
+  "host": "mac-demo-01",
+  "settings": {
+    "mac.sip_enabled": true,
+    "mac.gatekeeper_enabled": true,
+    "mac.filevault_on": true,
+    "mac.firewall_enabled": true,
+    "mac.guest_account_disabled": true,
+    "mac.remote_login_disabled": true,
+    "mac.auto_update_check": true,
+    "mac.screensaver_idle_seconds": 600,
+    "mac.boot_security": "full"
+  }
+}

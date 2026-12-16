@@ -1,0 +1,5 @@
+FROM ubuntu:latest
+ENV DB_PASSWORD=example-not-real
+ADD https://example.com/tool.tar.gz /opt/
+RUN curl -fsSL https://example.com/install.sh | sh && \
+    chmod 777 /opt

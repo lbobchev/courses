@@ -1,0 +1,125 @@
+{
+  "platform": "windows",
+  "name": "example-windows-11-baseline",
+  "version": "1",
+  "settings": [
+    {
+      "id": "uac.enable_lua",
+      "name": "User Account Control: Run all administrators in Admin Approval Mode (EnableLUA)",
+      "expected": 1,
+      "severity": "critical",
+      "standard": "CIS WS2022 2.3.17.6"
+    },
+    {
+      "id": "uac.filter_administrator_token",
+      "name": "User Account Control: Admin Approval Mode for the Built-in Administrator account (FilterAdministratorToken)",
+      "expected": 1,
+      "severity": "critical",
+      "standard": "CIS WS2022 2.3.17.1"
+    },
+    {
+      "id": "uac.consent_prompt_admin",
+      "name": "User Account Control: Behavior of the elevation prompt for administrators (ConsentPromptBehaviorAdmin)",
+      "expected": 2,
+      "severity": "high",
+      "standard": "CIS WS2022 2.3.17.2"
+    },
+    {
+      "id": "uac.consent_prompt_user",
+      "name": "User Account Control: Behavior of the elevation prompt for standard users (ConsentPromptBehaviorUser)",
+      "expected": 0,
+      "severity": "high",
+      "standard": "CIS WS2022 2.3.17.3"
+    },
+    {
+      "id": "uac.prompt_on_secure_desktop",
+      "name": "User Account Control: Switch to the secure desktop when prompting for elevation (PromptOnSecureDesktop)",
+      "expected": 1,
+      "severity": "medium"
+    },
+    {
+      "id": "uac.ui_access_secure_desktop",
+      "name": "User Account Control: Allow UIAccess applications to prompt for elevation without using the secure desktop (EnableUIADesktopToggle)",
+      "expected": 0,
+      "severity": "high"
+    },
+    {
+      "id": "smb1.server_enabled",
+      "name": "Configure SMB v1 server",
+      "expected": false,
+      "severity": "high",
+      "standard": "Microsoft security baseline"
+    },
+    {
+      "id": "asr.lsass_credential_theft",
+      "name": "ASR rule 9e6c4e1f-7d60-472f-ba1a-a39ef669e4b2: Block credential stealing from the Windows local security authority subsystem",
+      "expected": "Block",
+      "severity": "high"
+    },
+    {
+      "id": "asr.office_child_process",
+      "name": "ASR rule d4f940ab-401b-4efc-aadc-ad5f3c50688a: Block all Office applications from creating child processes",
+      "expected": "Block",
+      "severity": "medium"
+    },
+    {
+      "id": "asr.obfuscated_scripts",
+      "name": "ASR rule 5beb7efe-fd9a-4556-801d-275e5ffc04cc: Block execution of potentially obfuscated scripts",
+      "expected": [
+        "Block",
+        "Warn"
+      ],
+      "severity": "medium",
+      "operator": "in"
+    },
+    {
+      "id": "asr.psexec_wmi",
+      "name": "ASR rule d1e49aac-8f56-4280-b9ba-993a6d77406c: Block process creations originating from PSExec and WMI commands",
+      "expected": [
+        "Block",
+        "Warn",
+        "Audit"
+      ],
+      "severity": "low",
+      "operator": "in"
+    },
+    {
+      "id": "bitlocker.os_drive_protection",
+      "name": "BitLocker protection status of the operating system drive",
+      "expected": "On",
+      "severity": "high"
+    },
+    {
+      "id": "bitlocker.recovery_key_escrowed",
+      "name": "BitLocker recovery password stored in Microsoft Entra ID or AD DS",
+      "expected": true,
+      "severity": "high"
+    },
+    {
+      "id": "bitlocker.tpm_pin",
+      "name": "BitLocker protector uses TPM plus PIN",
+      "expected": true,
+      "severity": "low"
+    },
+    {
+      "id": "appcontrol.mode",
+      "name": "App Control for Business policy mode",
+      "expected": "Enforced",
+      "severity": "medium"
+    },
+    {
+      "id": "account.lockout_threshold",
+      "name": "Account lockout threshold (failed attempts)",
+      "expected": 10,
+      "severity": "medium",
+      "operator": "lte"
+    },
+    {
+      "id": "account.min_password_length",
+      "name": "Minimum password length",
+      "expected": 14,
+      "severity": "medium",
+      "operator": "gte"
+    }
+  ]
+}

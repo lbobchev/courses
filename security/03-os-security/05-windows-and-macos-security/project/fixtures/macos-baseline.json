@@ -1,0 +1,68 @@
+{
+  "platform": "macos",
+  "name": "example-macos-baseline",
+  "version": "1",
+  "settings": [
+    {
+      "id": "mac.sip_enabled",
+      "name": "System Integrity Protection is enabled (csrutil status)",
+      "expected": true,
+      "severity": "critical",
+      "standard": "Apple Platform Security guide"
+    },
+    {
+      "id": "mac.gatekeeper_enabled",
+      "name": "Gatekeeper assessments are enabled (spctl --status)",
+      "expected": true,
+      "severity": "high",
+      "standard": "Apple Platform Security guide"
+    },
+    {
+      "id": "mac.filevault_on",
+      "name": "FileVault is on (fdesetup status)",
+      "expected": true,
+      "severity": "high",
+      "standard": "Apple Platform Security guide"
+    },
+    {
+      "id": "mac.firewall_enabled",
+      "name": "Application firewall is on",
+      "expected": true,
+      "severity": "medium"
+    },
+    {
+      "id": "mac.guest_account_disabled",
+      "name": "Guest account is disabled",
+      "expected": true,
+      "severity": "medium"
+    },
+    {
+      "id": "mac.remote_login_disabled",
+      "name": "Remote Login (SSH) is off",
+      "expected": true,
+      "severity": "medium"
+    },
+    {
+      "id": "mac.auto_update_check",
+      "name": "Automatic check for software updates is on",
+      "expected": true,
+      "severity": "medium"
+    },
+    {
+      "id": "mac.screensaver_idle_seconds",
+      "name": "Screen saver starts after at most this many seconds",
+      "expected": 1200,
+      "severity": "low",
+      "operator": "lte"
+    },
+    {
+      "id": "mac.boot_security",
+      "name": "Startup security level on Apple silicon",
+      "expected": [
+        "full"
+      ],
+      "severity": "high",
+      "operator": "in"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# TODO(10): harden this file until the auditor reports no finding
+Port 22
+AddressFamily inet
+HostKey /etc/ssh/ssh_host_ed25519_key
+PermitRootLogin yes
+PasswordAuthentication yes
+PermitEmptyPasswords no
+PubkeyAuthentication yes
+X11Forwarding yes
+MaxAuthTries 10
+LoginGraceTime 2m
+KexAlgorithms curve25519-sha256,diffie-hellman-group14-sha1
+Ciphers aes128-cbc,aes256-gcm@openssh.com
+MACs hmac-md5,hmac-sha2-256
+PermitUserEnvironment yes
+ClientAliveInterval 0

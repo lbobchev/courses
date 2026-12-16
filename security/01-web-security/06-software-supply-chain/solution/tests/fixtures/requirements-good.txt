@@ -1,0 +1,6 @@
+# runtime dependencies
+tinyjson==2.4.1 \
+    --hash=sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef \
+    --hash=sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210
+gridparse==0.9.3 \
+    --hash=sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1

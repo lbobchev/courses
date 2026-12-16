@@ -1,0 +1,16 @@
+# TODO(10): add the sandbox directives until the auditor reports no finding
+[Unit]
+Description=Demo web service
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/demo-web --port 80
+User=root
+ProtectSystem=full
+PrivateTmp=yes
+CapabilityBoundingSet=~CAP_SYS_MODULE
+ReadWritePaths=/var/lib/demo
+
+[Install]
+WantedBy=multi-user.target

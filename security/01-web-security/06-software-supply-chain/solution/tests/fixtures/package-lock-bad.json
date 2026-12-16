@@ -1,0 +1,50 @@
+{
+  "name": "demo-app",
+  "version": "1.0.0",
+  "lockfileVersion": 2,
+  "packages": {
+    "": {"name": "demo-app", "version": "1.0.0"},
+    "node_modules/tinyjson": {
+      "version": "2.4.1",
+      "resolved": "https://registry.npmjs.org/tinyjson/-/tinyjson-2.4.1.tgz",
+      "integrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "node_modules/gridparse": {
+      "version": "0.9.3",
+      "resolved": "https://registry.npmjs.org/gridparse/-/gridparse-0.9.3.tgz"
+    },
+    "node_modules/quickcsv": {
+      "version": "1.2.0",
+      "resolved": "http://registry.npmjs.org/quickcsv/-/quickcsv-1.2.0.tgz",
+      "integrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "node_modules/acme-fetch": {
+      "version": "1.0.0",
+      "resolved": "git+ssh://git@example.invalid/acme/fetch.git#0123456789abcdef0123456789abcdef01234567",
+      "integrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "node_modules/mirrorpkg": {
+      "version": "3.0.0",
+      "resolved": "https://mirror.example.invalid/mirrorpkg-3.0.0.tgz",
+      "integrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "node_modules/oldhash": {
+      "version": "0.1.0",
+      "resolved": "https://registry.npmjs.org/oldhash/-/oldhash-0.1.0.tgz",
+      "integrity": "sha1-AAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "node_modules/postinst": {
+      "version": "1.0.0",
+      "resolved": "https://registry.npmjs.org/postinst/-/postinst-1.0.0.tgz",
+      "integrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+      "hasInstallScript": true
+    },
+    "node_modules/gridparse/node_modules/tinyjsom": {
+      "version": "2.4.1",
+      "resolved": "https://registry.npmjs.org/tinyjsom/-/tinyjsom-2.4.1.tgz",
+      "integrity": "sha512-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="
+    },
+    "node_modules/local-lib": {"resolved": "packages/local-lib", "link": true},
+    "packages/local-lib": {"version": "1.0.0"}
+  }
+}

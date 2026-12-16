@@ -1,0 +1,4 @@
+[
+  {"purl": "pkg:pypi/badpkg-example", "versions": ["1.0.0"], "reason": "invented fixture entry"},
+  {"purl": "pkg:npm/evil-fixture", "versions": ["*"], "reason": "invented fixture entry"}
+]
