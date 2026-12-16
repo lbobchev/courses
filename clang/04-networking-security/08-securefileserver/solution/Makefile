@@ -1,37 +1,24 @@
-CC = gcc
-OPT = -O2
-WARN = -Wall -Wextra -std=c17 -g
-HARDEN_CFLAGS = -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fpie -pie
-HARDEN_LDFLAGS = -Wl,-z,relro,-z,now -z noexecstack
-SANITIZE = -fsanitize=address -fsanitize=undefined
+CC      ?= gcc
+CFLAGS  := -std=c23 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -g -O2 \
+           -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fPIE
+LDFLAGS := -pie -Wl,-z,relro,-z,now -Wl,-z,noexecstack
+LIB     := pathutil.c
 
-CFLAGS = $(WARN) $(OPT) $(HARDEN_CFLAGS) $(SANITIZE)
-LDFLAGS = $(HARDEN_LDFLAGS)
+all: secure_server
 
-TARGET = secure_server
+secure_server: secure_server.c $(LIB) pathutil.h
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ secure_server.c $(LIB)
 
-all: $(TARGET)
+test_pathutil: tests/test_pathutil.c $(LIB) pathutil.h
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_pathutil.c $(LIB)
 
-$(TARGET): $(TARGET).c
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
+test: all test_pathutil
+	tests/run.sh
 
-# Debug build without sanitizers (faster, still hardened)
-debug: CFLAGS = $(WARN) -O0 -g $(HARDEN_CFLAGS)
-debug: LDFLAGS = $(HARDEN_LDFLAGS)
-debug: $(TARGET)
-
-check:
-	@echo "=== Checking hardening ==="
-	@echo "--- ELF Type (should be DYN) ---"
-	readelf -h $(TARGET) | grep Type
-	@echo "--- GNU_STACK (should be RW, not RWE) ---"
-	readelf -l $(TARGET) | grep -A1 GNU_STACK
-	@echo "--- RELRO / BIND_NOW ---"
-	readelf -d $(TARGET) | grep -E "BIND_NOW|FLAGS"
-	@echo "--- checksec ---"
-	-checksec --file=$(TARGET) 2>/dev/null || echo "Install: pip install pwntools"
-	@echo "--- FORTIFY symbols ---"
-	-objdump -t $(TARGET) | grep __.*_chk 2>/dev/null || echo "No FORTIFY symbols found"
+asan: CFLAGS += -fsanitize=address,undefined
+asan: clean test
 
 clean:
-	rm -f $(TARGET) $(TARGET)_dbg
+	rm -f secure_server test_pathutil server.log
+
+.PHONY: all test asan clean

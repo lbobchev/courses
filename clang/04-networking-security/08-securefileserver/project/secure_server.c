@@ -1,157 +1,275 @@
-// Final Project: Secure File Server
-// Combines sockets, HTTP, epoll, security hardening
-//
-// Compile: gcc -Wall -Wextra -std=c17 -O2 -fstack-protector-strong \
-//          -D_FORTIFY_SOURCE=2 -fpie -pie -o secure_server secure_server.c
-//
-// BUGS: This starter code has intentional security holes.
-// TODO: Fix all of them!
+#include "pathutil.h"
 
+#include <arpa/inet.h>
+#include <errno.h>
+#include <fcntl.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/socket.h>
 #include <sys/epoll.h>
+#include <sys/socket.h>
 #include <sys/stat.h>
-#include <fcntl.h>
-#include <errno.h>
-#include <limits.h>
 #include <time.h>
+#include <unistd.h>
 
-#define PORT 8080
-#define BUFSZ 8192
-#define MAX_EVENTS 256
-#define SANDBOX_DIR "./sandbox"
+constexpr size_t REQ_MAX = 8192;
+constexpr size_t PATH_BUF = 2048;
+constexpr off_t FILE_MAX = 16 * 1024 * 1024;
 
-// TODO: Safe path check — prevent path traversal
-// This function should use realpath() and verify the resolved path
-// is within SANDBOX_DIR
-static int is_safe_path(const char *requested_path)
+static int sandbox_fd = -1;
+static bool use_openat2 = true;
+
+static void log_msg(const char *fmt, ...)
 {
-    // BUG: No path traversal check!
-    // User could request "../../etc/passwd"
-    char full_path[4096];
-    snprintf(full_path, sizeof(full_path), "%s/%s", SANDBOX_DIR, requested_path);
-    return 1;  // Always returns safe!
+    va_list args;
+    va_start(args, fmt);
+    char text[512];
+    vsnprintf(text, sizeof text, fmt, args);
+    va_end(args);
+    for (char *p = text; *p; p++)
+        if ((unsigned char)*p < 0x20 || *p == 0x7f)
+            *p = '?';
+    time_t now = time(nullptr);
+    struct tm tm;
+    char stamp[32];
+    localtime_r(&now, &tm);
+    strftime(stamp, sizeof stamp, "%Y-%m-%d %H:%M:%S", &tm);
+    printf("[%s] %s\n", stamp, text);
+    fflush(stdout);
 }
 
-// TODO: Safe logging — no format string bugs
-static void log_msg(const char *msg)
-{
-    // BUG: Format string vulnerability
-    printf(msg);
-    printf("\n");
-}
-
-// TODO: Determine MIME type from file extension
 static const char *mime_type(const char *path)
 {
+    static const struct {
+        const char *ext;
+        const char *type;
+    } table[] = {
+        {".html", "text/html"}, {".htm", "text/html"},
+        {".txt", "text/plain"}, {".css", "text/css"},
+        {".js", "application/javascript"}, {".json", "application/json"},
+        {".png", "image/png"}, {".jpg", "image/jpeg"},
+        {".gif", "image/gif"}, {".pdf", "application/pdf"},
+    };
+    const char *dot = strrchr(path, '.');
+    if (dot)
+        for (size_t i = 0; i < sizeof table / sizeof table[0]; i++)
+            if (strcmp(dot, table[i].ext) == 0)
+                return table[i].type;
     return "application/octet-stream";
 }
 
-// TODO: Handle a client request — parse HTTP, serve file or error
-// This runs after epoll indicates the client fd is readable
-static void handle_client(int client_fd)
+static bool send_all(int fd, const void *data, size_t len)
 {
-    char buf[BUFSZ];
-    // BUG: No recv loop — single recv may miss data
-    ssize_t n = recv(client_fd, buf, sizeof(buf) - 1, 0);
-    if (n <= 0) {
-        close(client_fd);
-        return;
+    const char *p = data;
+    while (len > 0) {
+        ssize_t n = send(fd, p, len, MSG_NOSIGNAL);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0)
+            return false;
+        p += n;
+        len -= (size_t)n;
     }
-    buf[n] = '\0';
-
-    // BUG: Using buf directly in printf (format string)
-    printf("Request:\n%s\n", buf);
-
-    // TODO: Parse the HTTP request line
-    // BUG: Using sscanf with %s on user input — buffer overflow risk
-    char method[16], path[4096], version[16];
-    sscanf(buf, "%s %s %s", method, path, version);
-
-    // TODO: Handle only GET requests
-    if (strcmp(method, "GET") != 0) {
-        // TODO: Send 501
-        close(client_fd);
-        return;
-    }
-
-    // TODO: Check path safety
-    if (!is_safe_path(path)) {
-        // TODO: Send 403 Forbidden
-        close(client_fd);
-        return;
-    }
-
-    // TODO: Serve the file from SANDBOX_DIR
-    // BUG: No bounds check on path concatenation
-    char full_path[256];
-    sprintf(full_path, "%s%s", SANDBOX_DIR, path);
-
-    // TODO: Open file, read, send HTTP 200 response
-    // BUG: No file existence check, no bounds checking
-
-    close(client_fd);
+    return true;
 }
 
-int main(void)
+static void send_response(int fd, int status, const char *reason, const char *type,
+                          const char *body, size_t len)
 {
-    int listen_fd, epoll_fd, nfds;
-    struct sockaddr_in addr;
-    socklen_t addrlen;
-    struct epoll_event ev, events[MAX_EVENTS];
+    char head[512];
+    int n = snprintf(head, sizeof head,
+                     "HTTP/1.1 %d %s\r\nContent-Type: %s\r\nContent-Length: %zu\r\n"
+                     "X-Content-Type-Options: nosniff\r\nConnection: close\r\n\r\n",
+                     status, reason, type, len);
+    if (n > 0 && (size_t)n < sizeof head && send_all(fd, head, (size_t)n) && len > 0)
+        send_all(fd, body, len);
+}
 
-    // TODO: Create listening socket
-    listen_fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (listen_fd < 0) { perror("socket"); exit(1); }
+static void send_error(int fd, int status, const char *reason)
+{
+    char body[128];
+    int n = snprintf(body, sizeof body, "%d %s\n", status, reason);
+    send_response(fd, status, reason, "text/plain", body, (size_t)n);
+}
 
-    int opt = 1;
-    setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+static bool read_request(int fd, char *buf, size_t size)
+{
+    size_t total = 0;
+    while (total < size - 1) {
+        ssize_t n = recv(fd, buf + total, size - 1 - total, 0);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n <= 0)
+            break;
+        total += (size_t)n;
+        buf[total] = '\0';
+        if (strstr(buf, "\r\n\r\n"))
+            return true;
+    }
+    buf[total] = '\0';
+    return strstr(buf, "\r\n\r\n") != nullptr;
+}
 
-    memset(&addr, 0, sizeof(addr));
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(PORT);
-    addr.sin_addr.s_addr = htonl(INADDR_ANY);
-    if (bind(listen_fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) { perror("bind"); exit(1); }
-    if (listen(listen_fd, 5) < 0) { perror("listen"); exit(1); }
-
-    // TODO: Create epoll fd, add listen_fd
-    epoll_fd = epoll_create1(0);
-    if (epoll_fd < 0) { perror("epoll_create1"); exit(1); }
-
-    ev.events = EPOLLIN;
-    ev.data.fd = listen_fd;
-    if (epoll_ctl(epoll_fd, EPOLL_CTL_ADD, listen_fd, &ev) < 0) { perror("epoll_ctl"); exit(1); }
-
-    log_msg("Secure file server starting");
-    printf("Listening on port %d, serving %s\n", PORT, SANDBOX_DIR);
-
-    // TODO: Event loop
-    while (1) {
-        nfds = epoll_wait(epoll_fd, events, MAX_EVENTS, -1);
-        if (nfds < 0) { if (errno == EINTR) continue; perror("epoll_wait"); break; }
-
-        for (int i = 0; i < nfds; i++) {
-            if (events[i].data.fd == listen_fd) {
-                // TODO: Accept new connection, add to epoll
-                addrlen = sizeof(addr);
-                int client_fd = accept(listen_fd, (struct sockaddr *)&addr, &addrlen);
-                if (client_fd < 0) { perror("accept"); continue; }
-
-                // BUG: No non-blocking flag set on client fd
-                ev.events = EPOLLIN | EPOLLET;
-                ev.data.fd = client_fd;
-                epoll_ctl(epoll_fd, EPOLL_CTL_ADD, client_fd, &ev);
-            } else {
-                // TODO: Handle client request
-                handle_client(events[i].data.fd);
-            }
-        }
+static void serve_file(int client, const char *rel)
+{
+    int fd = open_beneath(sandbox_fd, rel, use_openat2);
+    if (fd < 0) {
+        int err = errno;
+        // TODO(4): treat EXDEV, ELOOP, EACCES, and EPERM as "denied" (403). Every other error is 404.
+        bool denied = false;
+        log_msg("%s %s: %s", denied ? "BLOCKED" : "MISS", rel, strerror(err));
+        if (denied)
+            send_error(client, 403, "Forbidden");
+        else
+            send_error(client, 404, "Not Found");
+        return;
     }
 
-    close(listen_fd);
-    return 0;
+    struct stat st;
+    if (fstat(fd, &st) < 0 || !S_ISREG(st.st_mode)) {
+        close(fd);
+        send_error(client, 404, "Not Found");
+        return;
+    }
+    if (st.st_size > FILE_MAX) {
+        close(fd);
+        send_error(client, 413, "Content Too Large");
+        return;
+    }
+
+    char *body = malloc((size_t)st.st_size + 1);
+    if (!body) {
+        close(fd);
+        send_error(client, 500, "Internal Server Error");
+        return;
+    }
+    size_t got = 0;
+    while (got < (size_t)st.st_size) {
+        ssize_t r = read(fd, body + got, (size_t)st.st_size - got);
+        if (r <= 0)
+            break;
+        got += (size_t)r;
+    }
+    close(fd);
+    send_response(client, 200, "OK", mime_type(rel), body, got);
+    free(body);
+}
+
+static void handle_client(int client)
+{
+    char req[REQ_MAX];
+    if (!read_request(client, req, sizeof req)) {
+        send_error(client, 400, "Bad Request");
+        return;
+    }
+
+    char method[16], target[PATH_BUF], version[16];
+    if (sscanf(req, "%15s %2047s %15s", method, target, version) != 3 ||
+        strncmp(version, "HTTP/1.", 7) != 0) {
+        send_error(client, 400, "Bad Request");
+        return;
+    }
+    log_msg("%s %s", method, target);
+
+    if (strcmp(method, "GET") != 0) {
+        send_error(client, 501, "Not Implemented");
+        return;
+    }
+
+    char *query = strpbrk(target, "?#");
+    if (query)
+        *query = '\0';
+
+    char decoded[PATH_BUF];
+    if (target[0] != '/' || url_decode(target, decoded, sizeof decoded) != 0) {
+        send_error(client, 400, "Bad Request");
+        return;
+    }
+
+    const char *rel = decoded;
+    while (*rel == '/')
+        rel++;
+    if (*rel == '\0')
+        rel = "index.html";
+    serve_file(client, rel);
+}
+
+static int open_listener(unsigned short port)
+{
+    int fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+    if (fd < 0)
+        return -1;
+    int one = 1;
+    setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, sizeof one);
+    struct sockaddr_in addr = {.sin_family = AF_INET, .sin_port = htons(port)};
+    addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+    if (bind(fd, (struct sockaddr *)&addr, sizeof addr) < 0 || listen(fd, SOMAXCONN) < 0) {
+        close(fd);
+        return -1;
+    }
+    return fd;
+}
+
+int main(int argc, char *argv[])
+{
+    if (argc < 3 || argc > 4) {
+        fprintf(stderr, "usage: %s PORT SANDBOX_DIR [fallback]\n", argv[0]);
+        return 2;
+    }
+    char *end;
+    long port = strtol(argv[1], &end, 10);
+    if (*end != '\0' || port < 0 || port > 65535) {
+        fprintf(stderr, "bad port: %s\n", argv[1]);
+        return 2;
+    }
+    if (argc == 4 && strcmp(argv[3], "fallback") == 0)
+        use_openat2 = false;
+    else if (argc == 4)
+        return 2;
+
+    sandbox_fd = open(argv[2], O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (sandbox_fd < 0) {
+        perror("open sandbox");
+        return 1;
+    }
+    if (use_openat2 && !openat2_available())
+        use_openat2 = false;
+
+    int listener = open_listener((unsigned short)port);
+    if (listener < 0) {
+        perror("listener");
+        return 1;
+    }
+    struct sockaddr_in bound;
+    socklen_t blen = sizeof bound;
+    getsockname(listener, (struct sockaddr *)&bound, &blen);
+    printf("listening on port %d (%s)\n", ntohs(bound.sin_port),
+           use_openat2 ? "openat2" : "fallback");
+    fflush(stdout);
+
+    int ep = epoll_create1(EPOLL_CLOEXEC);
+    struct epoll_event ev = {.events = EPOLLIN, .data.fd = listener};
+    if (ep < 0 || epoll_ctl(ep, EPOLL_CTL_ADD, listener, &ev) < 0) {
+        perror("epoll");
+        return 1;
+    }
+
+    for (;;) {
+        struct epoll_event out;
+        int n = epoll_wait(ep, &out, 1, -1);
+        if (n < 0 && errno == EINTR)
+            continue;
+        if (n < 0)
+            break;
+        int client = accept4(listener, nullptr, nullptr, SOCK_CLOEXEC);
+        if (client < 0)
+            continue;
+        struct timeval tv = {.tv_sec = 2};
+        setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof tv);
+        handle_client(client);
+        close(client);
+    }
+    close(listener);
+    return 1;
 }

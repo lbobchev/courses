@@ -1,3 +1,5 @@
+ENTRY(_start)
+
 MEMORY
 {
     flash (rx)  : ORIGIN = 0x08000000, LENGTH = 1M
@@ -9,34 +11,37 @@ _estack = ORIGIN(ram) + LENGTH(ram);
 SECTIONS
 {
     .vectors : {
-        LONG(_estack);
-        LONG(_start | 1);
+        KEEP(*(.vectors))
     } > flash
 
     .text : {
-        *(.text)
-        *(.text*)
+        *(.text .text.*)
     } > flash
 
     .rodata : {
-        *(.rodata)
-        *(.rodata*)
+        *(.rodata .rodata.*)
     } > flash
 
-    _sidata = .;
+    _sidata = LOADADDR(.data);
 
-    .data : AT(_sidata) {
+    .data : {
         _sdata = .;
-        *(.data)
-        *(.data*)
+        *(.data .data.*)
+        . = ALIGN(4);
         _edata = .;
-    } > ram
+    } > ram AT > flash
 
-    .bss : {
+    .bss (NOLOAD) : {
         _sbss = .;
-        *(.bss)
-        *(.bss*)
+        *(.bss .bss.*)
         *(COMMON)
+        . = ALIGN(4);
         _ebss = .;
     } > ram
+
+    /DISCARD/ : {
+        *(.eh_frame*)
+        *(.comment)
+        *(.note*)
+    }
 }

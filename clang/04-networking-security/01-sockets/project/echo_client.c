@@ -1,39 +1,37 @@
+#include "net.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/socket.h>
-#include <errno.h>
-
-#define PORT 8080
-#define BUFSZ 4096
 
 int main(int argc, char *argv[])
 {
-    int sockfd;
-    struct sockaddr_in server_addr;
-    char buf[BUFSZ];
-    ssize_t n;
-
-    if (argc < 2) {
-        fprintf(stderr, "Usage: %s <message>\n", argv[0]);
-        exit(1);
+    if (argc != 4) {
+        fprintf(stderr, "usage: %s <host> <port> <message>\n", argv[0]);
+        return 2;
+    }
+    int fd = net_connect(argv[1], argv[2]);
+    if (fd < 0) {
+        perror("connect");
+        return 1;
     }
 
-    // TODO: Create socket
-
-    // TODO: Set server address (AF_INET, PORT, 127.0.0.1)
-    // Use inet_pton() for address conversion
-
-    // TODO: Connect to server
-
-    // TODO: Send the message from argv[1]
-    // Handle partial sends
-
-    // TODO: Receive echo and print
-
-    // TODO: Close socket
-
+    size_t len = strlen(argv[3]);
+    char *out = malloc(len + 1);
+    if (!out) {
+        close(fd);
+        return 1;
+    }
+    ssize_t got = net_echo_exchange(fd, argv[3], len, out);
+    close(fd);
+    if (got < 0 || (size_t)got != len) {
+        fprintf(stderr, "short echo: %zd of %zu bytes\n", got, len);
+        free(out);
+        return 1;
+    }
+    out[len] = '\0';
+    printf("Echo: %s\n", out);
+    free(out);
     return 0;
 }

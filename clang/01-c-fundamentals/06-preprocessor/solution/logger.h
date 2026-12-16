@@ -12,36 +12,21 @@
 #define LOG_LEVEL LOG_LEVEL_WARN
 #endif
 
-#if LOG_LEVEL >= LOG_LEVEL_ERROR
-#define LOG_ERROR(fmt, ...) \
-    fprintf(stderr, "[ERROR] %s:%d (%s): " fmt, \
-            __FILE__, __LINE__, __func__, ##__VA_ARGS__)
-#else
-#define LOG_ERROR(fmt, ...) ((void)0)
-#endif
+void log_set_stream(FILE *stream);
 
-#if LOG_LEVEL >= LOG_LEVEL_WARN
-#define LOG_WARN(fmt, ...) \
-    fprintf(stderr, "[WARN] %s:%d (%s): " fmt, \
-            __FILE__, __LINE__, __func__, ##__VA_ARGS__)
-#else
-#define LOG_WARN(fmt, ...) ((void)0)
-#endif
+[[gnu::format(printf, 5, 6)]]
+void log_write(int level, const char *file, int line, const char *func, const char *fmt, ...);
 
-#if LOG_LEVEL >= LOG_LEVEL_INFO
-#define LOG_INFO(fmt, ...) \
-    fprintf(stderr, "[INFO] %s:%d (%s): " fmt, \
-            __FILE__, __LINE__, __func__, ##__VA_ARGS__)
-#else
-#define LOG_INFO(fmt, ...) ((void)0)
-#endif
+#define LOG_AT(level, fmt, ...)                                                          \
+    do {                                                                                 \
+        if ((level) <= LOG_LEVEL) {                                                      \
+            log_write((level), __FILE__, __LINE__, __func__, "" fmt __VA_OPT__(,) __VA_ARGS__); \
+        }                                                                                \
+    } while (0)
 
-#if LOG_LEVEL >= LOG_LEVEL_DEBUG
-#define LOG_DEBUG(fmt, ...) \
-    fprintf(stderr, "[DEBUG] %s:%d (%s): " fmt, \
-            __FILE__, __LINE__, __func__, ##__VA_ARGS__)
-#else
-#define LOG_DEBUG(fmt, ...) ((void)0)
-#endif
+#define LOG_ERROR(fmt, ...) LOG_AT(LOG_LEVEL_ERROR, fmt __VA_OPT__(,) __VA_ARGS__)
+#define LOG_WARN(fmt, ...)  LOG_AT(LOG_LEVEL_WARN, fmt __VA_OPT__(,) __VA_ARGS__)
+#define LOG_INFO(fmt, ...)  LOG_AT(LOG_LEVEL_INFO, fmt __VA_OPT__(,) __VA_ARGS__)
+#define LOG_DEBUG(fmt, ...) LOG_AT(LOG_LEVEL_DEBUG, fmt __VA_OPT__(,) __VA_ARGS__)
 
 #endif

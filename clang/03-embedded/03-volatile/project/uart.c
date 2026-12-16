@@ -1,36 +1,50 @@
 #include "uart.h"
 
-// TODO: Define the uart_regs struct type here (or in header)
-
-void uart_init(uint32_t base_addr, uint8_t baud_div)
+void reg_modify(volatile uint32_t *reg, uint32_t mask, uint32_t value)
 {
-    // TODO: Cast base_addr to uart_regs* pointer
-    // Set baud rate divisor in CR register
-    // Enable TX and RX
-    (void)base_addr; (void)baud_div;
+    // TODO(2): read *reg once, clear the bits in mask, set (value & mask), write once.
+    (void)reg;
+    (void)mask;
+    (void)value;
 }
 
-void uart_putchar(uint32_t base_addr, char c)
+void uart_init(uart_regs *uart, uint8_t baud_div)
 {
-    // TODO: Cast to uart_regs* pointer
-    // Poll until TX_READY bit is set
-    // Write character to DR
-    // Busy-wait for TX complete
-    (void)base_addr; (void)c;
+    // TODO(3): write CR once: TX_ENABLE | RX_ENABLE | (baud_div << UART_CR_BAUD_SHIFT).
+    (void)uart;
+    (void)baud_div;
 }
 
-char uart_getchar(uint32_t base_addr)
+void uart_set_baud(uart_regs *uart, uint8_t baud_div)
 {
-    // TODO: Cast to uart_regs* pointer
-    // Poll until RX_READY bit is set
-    // Read and return character from DR
-    (void)base_addr;
-    return 0;
+    // TODO(4): change only the baud field of CR with reg_modify.
+    (void)uart;
+    (void)baud_div;
 }
 
-void uart_puts(uint32_t base_addr, const char *str)
+bool uart_putchar(uart_regs *uart, char c)
 {
-    // TODO: Loop, calling uart_putchar for each char
-    // until null terminator
-    (void)base_addr; (void)str;
+    // TODO(5): poll SR up to UART_POLL_LIMIT times for TX_READY.
+    // When it is set, write (uint8_t)c to DR and return true. After the limit return false.
+    (void)uart;
+    (void)c;
+    return false;
+}
+
+bool uart_getchar(uart_regs *uart, char *out)
+{
+    // TODO(6): poll SR up to UART_POLL_LIMIT times for RX_READY.
+    // When it is set, store DR & 0xFF in *out and return true. After the limit return false.
+    (void)uart;
+    (void)out;
+    return false;
+}
+
+size_t uart_puts(uart_regs *uart, const char *str)
+{
+    // TODO(7): send each character with uart_putchar. Stop at the first failure.
+    // Return the number of characters sent.
+    (void)uart;
+    (void)str;
+    return 99;
 }

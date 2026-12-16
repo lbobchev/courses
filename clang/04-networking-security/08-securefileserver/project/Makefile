@@ -1,26 +1,24 @@
-CC = gcc
-OPT = -O2
-WARN = -Wall -Wextra -std=c17 -g
+CC      ?= gcc
+CFLAGS  := -std=c23 -D_GNU_SOURCE -Wall -Wextra -Wpedantic -g -O2 \
+           -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fPIE
+LDFLAGS := -pie -Wl,-z,relro,-z,now -Wl,-z,noexecstack
+LIB     := pathutil.c
 
-# TODO: Enable these hardening flags one at a time
-# HARDEN_CFLAGS = -fstack-protector-strong
-# HARDEN_CFLAGS += -D_FORTIFY_SOURCE=2
-# HARDEN_CFLAGS += -fpie -pie
-# HARDEN_LDFLAGS = -Wl,-z,relro,-z,now
-# SANITIZE = -fsanitize=address -fsanitize=undefined
+all: secure_server
 
-CFLAGS = $(WARN) $(OPT) $(HARDEN_CFLAGS) $(SANITIZE)
-LDFLAGS = $(HARDEN_LDFLAGS)
+secure_server: secure_server.c $(LIB) pathutil.h
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ secure_server.c $(LIB)
 
-TARGET = secure_server
+test_pathutil: tests/test_pathutil.c $(LIB) pathutil.h
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ tests/test_pathutil.c $(LIB)
 
-all: $(TARGET)
+test: all test_pathutil
+	tests/run.sh
 
-$(TARGET): $(TARGET).c
-	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
-
-check:
-	-checksec --file=$(TARGET) 2>/dev/null || echo "Install pwntools for checksec"
+asan: CFLAGS += -fsanitize=address,undefined
+asan: clean test
 
 clean:
-	rm -f $(TARGET)
+	rm -f secure_server test_pathutil server.log
+
+.PHONY: all test asan clean

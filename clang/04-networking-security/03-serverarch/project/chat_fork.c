@@ -1,64 +1,40 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/socket.h>
-#include <sys/wait.h>
+#include "chat.h"
+
 #include <errno.h>
 #include <signal.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
-#define PORT 9000
-#define BUFSZ 4096
-#define MAX_CLIENTS 256
-
-// TODO: This array is shared between parent and children.
-// Each slot holds a client fd belonging to a child process.
-// BUG: No synchronization — writes from children can race.
-int all_clients[MAX_CLIENTS];
-int client_count = 0;
-
-// TODO: Broadcast message to all connected clients
-static void broadcast(const char *msg, size_t len, int sender_fd)
+static void on_sigchld([[maybe_unused]] int sig)
 {
-    // BUG: iterates with no lock; two children might crash here
-    for (int i = 0; i < client_count; i++) {
-        if (all_clients[i] != sender_fd) {
-            send(all_clients[i], msg, len, 0);
-        }
-    }
+    // TODO(5): reap every finished child without blocking (waitpid with WNOHANG in a loop). Keep errno.
 }
 
-// TODO: Handle a single client: read messages, broadcast
-static void handle_client(int client_fd)
+int main(int argc, char *argv[])
 {
-    // BUG: missing broadcast on message receive
-    char buf[BUFSZ];
-    ssize_t n;
-    while ((n = recv(client_fd, buf, sizeof(buf) - 1, 0)) > 0) {
-        buf[n] = '\0';
-        // TODO: broadcast message to all other clients
+    if (argc != 3) {
+        fprintf(stderr, "usage: %s <host|-> <port>\n", argv[0]);
+        return 2;
     }
-    close(client_fd);
-}
+    const char *host = strcmp(argv[1], "-") == 0 ? nullptr : argv[1];
 
-int main(void)
-{
-    int listen_fd, client_fd;
-    struct sockaddr_in addr;
-    socklen_t addrlen;
+    struct sigaction sa = { .sa_handler = on_sigchld, .sa_flags = SA_RESTART | SA_NOCLDSTOP };
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGCHLD, &sa, nullptr);
 
-    // TODO: Ignore SIGCHLD to avoid zombies, or use waitpid()
-    // TODO: Create socket, bind, listen
-
-    printf("Fork chat server on port %d\n", PORT);
-
-    while (1) {
-        // TODO: Accept connection
-        // TODO: Add to all_clients array
-        // TODO: Fork — child calls handle_client(), parent continues loop
+    int listen_fd = chat_listen(host, argv[2]);
+    if (listen_fd < 0) {
+        perror("listen");
+        return 1;
     }
+    printf("listening on port %u\n", chat_port(listen_fd));
+    fflush(stdout);
 
-    close(listen_fd);
-    return 0;
+    // TODO(6): loop for ever: accept() (retry on EINTR), fork().
+    // Child: close(listen_fd), chat_echo_session(fd), _exit(0). Parent: close(fd). If fork fails: close(fd).
+    (void)listen_fd;
+    return 1;
 }

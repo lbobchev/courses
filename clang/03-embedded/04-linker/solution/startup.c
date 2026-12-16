@@ -1,27 +1,20 @@
-extern unsigned int _sdata;
-extern unsigned int _edata;
-extern unsigned int _sidata;
-extern unsigned int _sbss;
-extern unsigned int _ebss;
-extern void main(void);
+#include <stdint.h>
 
-void _start(void)
+extern uint32_t _sdata, _edata, _sidata;
+extern uint32_t _sbss, _ebss;
+extern char _estack;
+
+[[noreturn]] void app_main(void);
+
+[[noreturn, gnu::used]] void _start(void)
 {
-    unsigned int *src, *dst;
-
-    src = &_sidata;
-    dst = &_sdata;
-    while (dst < &_edata)
+    const uint32_t *src = &_sidata;
+    for (uint32_t *dst = &_sdata; dst < &_edata;)
         *dst++ = *src++;
-
-    dst = &_sbss;
-    while (dst < &_ebss)
+    for (uint32_t *dst = &_sbss; dst < &_ebss;)
         *dst++ = 0;
-
-    main();
-
-    while (1) { }
+    app_main();
 }
 
-__attribute__((section(".vectors")))
-const void *vectors[2] = { 0, _start };
+[[gnu::section(".vectors"), gnu::used]]
+const uintptr_t vectors[2] = { (uintptr_t)&_estack, (uintptr_t)_start };

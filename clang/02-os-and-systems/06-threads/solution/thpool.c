@@ -1,93 +1,185 @@
-#include "thpool.h"
-#include <stdlib.h>
-#include <stdio.h>
+#define _POSIX_C_SOURCE 200809L
 
-#define QUEUE_CAPACITY 1024
+#include "thpool.h"
+
+#include <errno.h>
+#include <pthread.h>
+#include <stdbool.h>
+#include <stdlib.h>
+
+typedef struct {
+    thpool_func func;
+    void *arg;
+} task;
 
 struct thpool {
     pthread_t *threads;
-    size_t num_threads;
+    size_t thread_count;
 
-    thpool_task queue[QUEUE_CAPACITY];
+    task *queue;
+    size_t capacity;
     size_t head;
-    size_t tail;
     size_t count;
+    size_t active;
+    size_t completed;
+    bool stopping;
 
-    pthread_mutex_t mutex;
-    pthread_cond_t cond;
-    volatile int shutdown;
+    pthread_mutex_t lock;
+    pthread_cond_t not_empty;
+    pthread_cond_t not_full;
+    pthread_cond_t idle;
 };
 
-static void *worker(void *arg) {
-    thpool_t *pool = arg;
+static void *worker(void *arg)
+{
+    thpool *pool = arg;
+    pthread_mutex_lock(&pool->lock);
     for (;;) {
-        pthread_mutex_lock(&pool->mutex);
-        while (pool->count == 0 && !pool->shutdown) {
-            pthread_cond_wait(&pool->cond, &pool->mutex);
+        while (pool->count == 0 && !pool->stopping) {
+            pthread_cond_wait(&pool->not_empty, &pool->lock);
         }
-        if (pool->shutdown && pool->count == 0) {
-            pthread_mutex_unlock(&pool->mutex);
-            return NULL;
+        if (pool->count == 0) {
+            pthread_mutex_unlock(&pool->lock);
+            return nullptr;
         }
-        thpool_task task = pool->queue[pool->head];
-        pool->head = (pool->head + 1) % QUEUE_CAPACITY;
+        task next = pool->queue[pool->head];
+        pool->head = (pool->head + 1) % pool->capacity;
         pool->count--;
-        pthread_mutex_unlock(&pool->mutex);
+        pool->active++;
+        pthread_cond_signal(&pool->not_full);
+        pthread_mutex_unlock(&pool->lock);
 
-        task.func(task.arg);
+        next.func(next.arg);
+
+        pthread_mutex_lock(&pool->lock);
+        pool->active--;
+        pool->completed++;
+        if (pool->count == 0 && pool->active == 0) {
+            pthread_cond_broadcast(&pool->idle);
+        }
     }
-    return NULL;
 }
 
-thpool_t *thpool_create(size_t num_threads) {
-    thpool_t *pool = malloc(sizeof(*pool));
-    if (!pool) return NULL;
+static void stop_and_join(thpool *pool)
+{
+    pthread_mutex_lock(&pool->lock);
+    pool->stopping = true;
+    pthread_cond_broadcast(&pool->not_empty);
+    pthread_cond_broadcast(&pool->not_full);
+    pthread_mutex_unlock(&pool->lock);
+    for (size_t i = 0; i < pool->thread_count; i++) {
+        pthread_join(pool->threads[i], nullptr);
+    }
+}
 
-    pool->num_threads = num_threads;
-    pool->head = 0;
-    pool->tail = 0;
-    pool->count = 0;
-    pool->shutdown = 0;
+static void release(thpool *pool)
+{
+    pthread_cond_destroy(&pool->idle);
+    pthread_cond_destroy(&pool->not_full);
+    pthread_cond_destroy(&pool->not_empty);
+    pthread_mutex_destroy(&pool->lock);
+    free(pool->queue);
+    free(pool->threads);
+    free(pool);
+}
 
-    pthread_mutex_init(&pool->mutex, NULL);
-    pthread_cond_init(&pool->cond, NULL);
-
-    pool->threads = malloc(num_threads * sizeof(pthread_t));
-    if (!pool->threads) {
+thpool *thpool_create(size_t thread_count, size_t queue_capacity)
+{
+    if (thread_count == 0 || queue_capacity == 0) {
+        errno = EINVAL;
+        return nullptr;
+    }
+    thpool *pool = calloc(1, sizeof *pool);
+    if (pool == nullptr) {
+        return nullptr;
+    }
+    pool->threads = calloc(thread_count, sizeof *pool->threads);
+    pool->queue = calloc(queue_capacity, sizeof *pool->queue);
+    if (pool->threads == nullptr || pool->queue == nullptr) {
+        free(pool->threads);
+        free(pool->queue);
         free(pool);
-        return NULL;
+        return nullptr;
     }
+    pool->capacity = queue_capacity;
+    pthread_mutex_init(&pool->lock, nullptr);
+    pthread_cond_init(&pool->not_empty, nullptr);
+    pthread_cond_init(&pool->not_full, nullptr);
+    pthread_cond_init(&pool->idle, nullptr);
 
-    for (size_t i = 0; i < num_threads; i++) {
-        pthread_create(&pool->threads[i], NULL, worker, pool);
+    for (size_t i = 0; i < thread_count; i++) {
+        int rc = pthread_create(&pool->threads[i], nullptr, worker, pool);
+        if (rc != 0) {
+            stop_and_join(pool);
+            release(pool);
+            errno = rc;
+            return nullptr;
+        }
+        pool->thread_count++;
     }
-
     return pool;
 }
 
-void thpool_submit(thpool_t *pool, void (*func)(void *), void *arg) {
-    pthread_mutex_lock(&pool->mutex);
-    if (pool->count < QUEUE_CAPACITY) {
-        pool->queue[pool->tail] = (thpool_task){func, arg};
-        pool->tail = (pool->tail + 1) % QUEUE_CAPACITY;
-        pool->count++;
+static int submit(thpool *pool, thpool_func func, void *arg, bool block)
+{
+    if (func == nullptr) {
+        errno = EINVAL;
+        return -1;
     }
-    pthread_cond_signal(&pool->cond);
-    pthread_mutex_unlock(&pool->mutex);
+    pthread_mutex_lock(&pool->lock);
+    while (block && pool->count == pool->capacity && !pool->stopping) {
+        pthread_cond_wait(&pool->not_full, &pool->lock);
+    }
+    if (pool->stopping) {
+        pthread_mutex_unlock(&pool->lock);
+        errno = ECANCELED;
+        return -1;
+    }
+    if (pool->count == pool->capacity) {
+        pthread_mutex_unlock(&pool->lock);
+        errno = EAGAIN;
+        return -1;
+    }
+    size_t tail = (pool->head + pool->count) % pool->capacity;
+    pool->queue[tail] = (task){.func = func, .arg = arg};
+    pool->count++;
+    pthread_cond_signal(&pool->not_empty);
+    pthread_mutex_unlock(&pool->lock);
+    return 0;
 }
 
-void thpool_destroy(thpool_t *pool) {
-    pthread_mutex_lock(&pool->mutex);
-    pool->shutdown = 1;
-    pthread_cond_broadcast(&pool->cond);
-    pthread_mutex_unlock(&pool->mutex);
+int thpool_submit(thpool *pool, thpool_func func, void *arg)
+{
+    return submit(pool, func, arg, false);
+}
 
-    for (size_t i = 0; i < pool->num_threads; i++) {
-        pthread_join(pool->threads[i], NULL);
+int thpool_submit_wait(thpool *pool, thpool_func func, void *arg)
+{
+    return submit(pool, func, arg, true);
+}
+
+void thpool_wait(thpool *pool)
+{
+    pthread_mutex_lock(&pool->lock);
+    while (pool->count > 0 || pool->active > 0) {
+        pthread_cond_wait(&pool->idle, &pool->lock);
     }
+    pthread_mutex_unlock(&pool->lock);
+}
 
-    pthread_mutex_destroy(&pool->mutex);
-    pthread_cond_destroy(&pool->cond);
-    free(pool->threads);
-    free(pool);
+size_t thpool_completed(thpool *pool)
+{
+    pthread_mutex_lock(&pool->lock);
+    size_t done = pool->completed;
+    pthread_mutex_unlock(&pool->lock);
+    return done;
+}
+
+void thpool_destroy(thpool *pool)
+{
+    if (pool == nullptr) {
+        return;
+    }
+    stop_and_join(pool);
+    release(pool);
 }

@@ -1,0 +1,9 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: textstat
+Description: Count lines, words, and bytes
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} -ltextstat
+Cflags: -I${includedir}

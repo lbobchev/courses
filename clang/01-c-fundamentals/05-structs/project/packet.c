@@ -1,66 +1,86 @@
+#include "packet.h"
+
 #include <stdio.h>
-#include <stdint.h>
-#include <stddef.h>
 #include <string.h>
-#include <arpa/inet.h>
 
-// TODO: Define a packed Ethernet header struct
-//       - 6 byte destination MAC
-//       - 6 byte source MAC
-//       - 2 byte EtherType (big-endian)
-//       Must be exactly 14 bytes
-
-// TODO: Define a packed IPv4 header struct (20 bytes minimum)
-//       - version/ihl (1 byte)
-//       - dscp/ecn (1 byte)
-//       - total length (2 bytes)
-//       - identification (2 bytes)
-//       - flags/fragment offset (2 bytes)
-//       - TTL (1 byte)
-//       - protocol (1 byte)
-//       - header checksum (2 bytes)
-//       - source IP (4 bytes)
-//       - destination IP (4 bytes)
-
-// TODO: Write a function that prints a MAC address from a 6-byte array
-void print_mac(const uint8_t *mac)
+/* TODO(1): Read a 16-bit big-endian number from two bytes: p[0] is the high byte.
+ * Use shifts and OR. Do not cast the pointer to uint16_t *. */
+uint16_t read_be16(const uint8_t *p)
 {
-    // TODO
-}
-
-// TODO: Write a function that prints an IPv4 address from a 4-byte array
-void print_ip(const uint8_t *ip)
-{
-    // TODO
-}
-
-int main(void)
-{
-    // Simulated raw Ethernet + IPv4 packet (14 + 20 bytes)
-    uint8_t raw_packet[] = {
-        // Ethernet header
-        0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,  // dest MAC
-        0x11, 0x22, 0x33, 0x44, 0x55, 0x66,  // src MAC
-        0x08, 0x00,                            // EtherType: IPv4
-
-        // IPv4 header
-        0x45,                                  // version=4, IHL=5
-        0x00,                                  // DSCP=0, ECN=0
-        0x00, 0x3C,                            // total length = 60
-        0xAB, 0xCD,                            // identification
-        0x40, 0x00,                            // flags=010, offset=0
-        0x40,                                  // TTL=64
-        0x06,                                  // protocol=TCP (6)
-        0x00, 0x00,                            // checksum (0 for demo)
-        0xC0, 0xA8, 0x01, 0x01,               // src IP: 192.168.1.1
-        0xC0, 0xA8, 0x01, 0x02                // dst IP: 192.168.1.2
-    };
-
-    // TODO: Cast raw_packet to struct EthHeader *
-    //       Print dest MAC, src MAC, and EtherType (in hex)
-
-    // TODO: Parse IPv4 header starting at offset 14
-    //       Print total length, protocol, source and destination IPs
-
+    (void)p;
     return 0;
+}
+
+/* TODO(1): Read a 32-bit big-endian number from four bytes. Cast each byte to uint32_t before the shift. */
+uint32_t read_be32(const uint8_t *p)
+{
+    (void)p;
+    return 0;
+}
+
+/* TODO(1): Write value as 2 big-endian bytes. */
+void write_be16(uint8_t *p, uint16_t value)
+{
+    (void)p;
+    (void)value;
+}
+
+/* TODO(1): Write value as 4 big-endian bytes. */
+void write_be32(uint8_t *p, uint32_t value)
+{
+    (void)p;
+    (void)value;
+}
+
+/* TODO(2): Fill *out from an Ethernet frame: bytes 0-5 dest, 6-11 src, 12-13 ethertype (big-endian).
+ * Return PARSE_TOO_SHORT when len < ETH_HEADER_SIZE. Use memcpy for the byte arrays. */
+parse_status parse_eth(const uint8_t *data, size_t len, eth_header *out)
+{
+    (void)data;
+    (void)len;
+    (void)out;
+    return PARSE_TOO_SHORT;
+}
+
+/* TODO(3): Fill *out from an IPv4 header.
+ * byte 0: version (high 4 bits), ihl (low 4 bits); byte 1: dscp (high 6 bits), ecn (low 2 bits);
+ * bytes 2-3 total length; 4-5 identification; 6-7: flags (high 3 bits), fragment offset (low 13 bits);
+ * byte 8 ttl; 9 protocol; 10-11 checksum; 12-15 source; 16-19 destination.
+ * Errors: PARSE_TOO_SHORT if len < 20; PARSE_BAD_VERSION if version != 4;
+ * PARSE_BAD_IHL if ihl < 5 or ihl * 4 > len. Check them in this order. */
+parse_status parse_ipv4(const uint8_t *data, size_t len, ipv4_header *out)
+{
+    (void)data;
+    (void)len;
+    (void)out;
+    return PARSE_TOO_SHORT;
+}
+
+/* TODO(4): Write "aa:bb:cc:dd:ee:ff" (lower case hex) with snprintf. Return the length snprintf reports. */
+size_t format_mac(char *buf, size_t size, const uint8_t mac[static 6])
+{
+    (void)buf;
+    (void)size;
+    (void)mac;
+    return 0;
+}
+
+/* TODO(4): Write "192.168.1.1" with snprintf. Return the length snprintf reports. */
+size_t format_ip(char *buf, size_t size, const uint8_t ip[static 4])
+{
+    (void)buf;
+    (void)size;
+    (void)ip;
+    return 0;
+}
+
+/* TODO(5): Internet checksum (RFC 1071): add all 16-bit big-endian words in a 32-bit sum,
+ * pad an odd last byte as the high byte of a word, fold the carries into the low 16 bits
+ * (repeat while sum >> 16 is not zero), and return the bitwise complement.
+ * For a header whose checksum field is correct, the result is 0. */
+uint16_t ipv4_checksum(const uint8_t *header, size_t len)
+{
+    (void)header;
+    (void)len;
+    return 0xFFFF;
 }

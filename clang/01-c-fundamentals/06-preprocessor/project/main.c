@@ -3,10 +3,8 @@
 int main(void)
 {
     LOG_ERROR("This is an error message");
-    LOG_WARN("This is a warning message");
-    LOG_INFO("This is an info message");
-    LOG_DEBUG("This is a debug message");
-
-    // Test: only ERROR and WARN should appear with LOG_LEVEL=1
+    LOG_WARN("Disk is %d%% full", 91);
+    LOG_INFO("Started with %d threads", 4);
+    LOG_DEBUG("Debug detail: %s", "x");
     return 0;
 }
