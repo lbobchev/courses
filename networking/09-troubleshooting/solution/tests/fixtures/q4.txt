@@ -1,0 +1,12 @@
+$ curl -v https://api.example.net/v1/items
+*   Trying 203.0.113.60:443...
+* Connected to api.example.net (203.0.113.60) port 443
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (OUT), TLS alert, bad certificate (554):
+* SSL: no alternative certificate subject name matches target hostname 'api.example.net'
+* closing connection #0
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'api.example.net'
+
+$ echo | openssl s_client -connect 203.0.113.60:443 -servername api.example.net 2>/dev/null | openssl x509 -noout -ext subjectAltName
+X509v3 Subject Alternative Name:
+    DNS:www.example.net, DNS:example.net

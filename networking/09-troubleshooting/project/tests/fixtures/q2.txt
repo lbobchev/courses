@@ -1,0 +1,19 @@
+# Client 192.0.2.50 calls https://198.51.100.20/ (the server host).
+
+$ curl -v --connect-timeout 5 https://198.51.100.20/
+*   Trying 198.51.100.20:443...
+* ipv4 connect timeout after 5000ms, move on!
+* Failed to connect to 198.51.100.20 port 443 after 5002 ms: Timeout was reached
+* Closing connection
+curl: (28) Failed to connect to 198.51.100.20 port 443 after 5002 ms: Timeout was reached
+
+# Capture on the client at the same time:
+$ sudo tcpdump -nn -i eth0 host 198.51.100.20
+listening on eth0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+10:15:01.000112 IP 192.0.2.50.51514 > 198.51.100.20.443: Flags [S], seq 3402148291, win 64240, options [mss 1460,sackOK,TS val 1912003 ecr 0,nop,wscale 7], length 0
+10:15:02.019874 IP 192.0.2.50.51514 > 198.51.100.20.443: Flags [S], seq 3402148291, win 64240, options [mss 1460,sackOK,TS val 1913023 ecr 0,nop,wscale 7], length 0
+10:15:04.035611 IP 192.0.2.50.51514 > 198.51.100.20.443: Flags [S], seq 3402148291, win 64240, options [mss 1460,sackOK,TS val 1915039 ecr 0,nop,wscale 7], length 0
+^C
+3 packets captured
+3 packets received by filter
+0 packets dropped by kernel

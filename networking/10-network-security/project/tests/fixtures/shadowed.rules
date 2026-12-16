@@ -1,0 +1,7 @@
+default deny
+allow tcp 10.0.0.0/8 any 1-1024
+deny tcp 10.1.0.0/16 any 22
+allow tcp 10.2.0.0/16 any 80
+allow tcp 10.3.0.0/16 any 8080
+allow any any any any
+deny udp any any 53

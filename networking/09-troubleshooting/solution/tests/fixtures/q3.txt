@@ -1,0 +1,20 @@
+$ curl -v https://billing.example.org/
+*   Trying 203.0.113.44:443...
+* Connected to billing.example.org (203.0.113.44) port 443
+* ALPN: curl offers h2,http/1.1
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (OUT), TLS alert, certificate expired (557):
+* SSL certificate problem: certificate has expired
+* closing connection #0
+curl: (60) SSL certificate problem: certificate has expired
+More details here: https://curl.se/docs/sslcerts.html
+
+$ echo | openssl s_client -connect billing.example.org:443 -servername billing.example.org 2>/dev/null | openssl x509 -noout -dates -subject
+notBefore=Sep 12 00:00:00 2026 GMT
+notAfter=Dec 11 23:59:59 2026 GMT
+subject=CN = billing.example.org
+
+$ date -u
+Wed Dec 16 09:20:11 UTC 2026

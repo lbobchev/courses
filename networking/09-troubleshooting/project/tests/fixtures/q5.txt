@@ -1,0 +1,18 @@
+$ curl -sS https://reports.corp.example/
+curl: (6) Could not resolve host: reports.corp.example
+
+$ dig reports.corp.example
+;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 41207
+;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 1
+
+;; QUESTION SECTION:
+;reports.corp.example.		IN	A
+
+;; AUTHORITY SECTION:
+example.			3600	IN	SOA	ns.icann.org. noc.dns.icann.org. 2026121101 7200 3600 1209600 3600
+
+;; Query time: 23 msec
+;; SERVER: 192.0.2.53#53(192.0.2.53) (UDP)
+
+$ dig +short reporting.corp.example
+203.0.113.77

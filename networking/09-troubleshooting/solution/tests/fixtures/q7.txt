@@ -1,0 +1,22 @@
+# Client 192.0.2.50 (MTU 1500) to a server at 198.51.100.30 behind a tunnel (path MTU 1400).
+# Small requests work. A download of 40 KB hangs. ICMP is filtered on the path.
+
+$ curl -v --max-time 10 https://198.51.100.30/big.bin -o /dev/null
+*   Trying 198.51.100.30:443...
+* Connected to 198.51.100.30 (198.51.100.30) port 443
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* Operation timed out after 10001 milliseconds with 0 bytes received
+curl: (28) Operation timed out after 10001 milliseconds with 0 bytes received
+
+$ sudo tcpdump -nn -i eth0 host 198.51.100.30 and tcp port 443
+12:30:00.000100 IP 192.0.2.50.52100 > 198.51.100.30.443: Flags [S], seq 10, win 64240, options [mss 1460,sackOK,TS val 1 ecr 0,nop,wscale 7], length 0
+12:30:00.012000 IP 198.51.100.30.443 > 192.0.2.50.52100: Flags [S.], seq 90, ack 11, win 65160, options [mss 1460,sackOK,TS val 2 ecr 1,nop,wscale 7], length 0
+12:30:00.012040 IP 192.0.2.50.52100 > 198.51.100.30.443: Flags [.], ack 1, win 502, length 0
+12:30:00.012300 IP 192.0.2.50.52100 > 198.51.100.30.443: Flags [P.], seq 1:518, ack 1, win 502, length 517
+12:30:00.025100 IP 198.51.100.30.443 > 192.0.2.50.52100: Flags [.], ack 518, win 506, length 0
+12:30:00.026200 IP 198.51.100.30.443 > 192.0.2.50.52100: Flags [.], seq 1:1449, ack 518, win 506, length 1448
+12:30:00.026240 IP 198.51.100.30.443 > 192.0.2.50.52100: Flags [P.], seq 1449:2897, ack 518, win 506, length 1448
+12:30:00.246500 IP 198.51.100.30.443 > 192.0.2.50.52100: Flags [.], seq 1:1449, ack 518, win 506, length 1448
+12:30:00.696900 IP 198.51.100.30.443 > 192.0.2.50.52100: Flags [.], seq 1:1449, ack 518, win 506, length 1448
+12:30:01.597800 IP 198.51.100.30.443 > 192.0.2.50.52100: Flags [.], seq 1:1449, ack 518, win 506, length 1448

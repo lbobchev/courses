@@ -1,0 +1,21 @@
+# Host app02. The service "ingest" stops accepting new work after some hours.
+
+$ ss -tan state close-wait | head -6
+Recv-Q  Send-Q   Local Address:Port    Peer Address:Port
+1       0         10.0.5.12:9000       192.0.2.71:54112
+1       0         10.0.5.12:9000       192.0.2.71:54118
+1       0         10.0.5.12:9000       192.0.2.72:40990
+1       0         10.0.5.12:9000       192.0.2.72:41004
+1       0         10.0.5.12:9000       192.0.2.73:33876
+
+$ ss -tan | awk 'NR>1 {c[$1]++} END {for (s in c) print c[s], s}'
+3812 CLOSE-WAIT
+41 ESTAB
+3 LISTEN
+17 TIME-WAIT
+
+$ ls /proc/2210/fd | wc -l
+3860
+
+$ grep 'open files' /proc/2210/limits
+Max open files            4096                 4096                 files

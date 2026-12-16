@@ -1,0 +1,12 @@
+# Client 192.0.2.50 sends a POST to the API on 203.0.113.80 port 8443 (plain TCP, for the capture).
+
+$ sudo tcpdump -nn -i eth0 host 203.0.113.80 and port 8443
+11:02:10.100001 IP 192.0.2.50.40022 > 203.0.113.80.8443: Flags [S], seq 1200, win 64240, options [mss 1460,sackOK,TS val 100 ecr 0,nop,wscale 7], length 0
+11:02:10.100412 IP 203.0.113.80.8443 > 192.0.2.50.40022: Flags [S.], seq 7700, ack 1201, win 65160, options [mss 1460,sackOK,TS val 200 ecr 100,nop,wscale 7], length 0
+11:02:10.100430 IP 192.0.2.50.40022 > 203.0.113.80.8443: Flags [.], ack 1, win 502, options [nop,nop,TS val 101 ecr 200], length 0
+11:02:10.100701 IP 192.0.2.50.40022 > 203.0.113.80.8443: Flags [P.], seq 1:612, ack 1, win 502, options [nop,nop,TS val 101 ecr 200], length 611
+11:02:10.101215 IP 203.0.113.80.8443 > 192.0.2.50.40022: Flags [.], ack 612, win 505, options [nop,nop,TS val 201 ecr 101], length 0
+11:02:10.350320 IP 203.0.113.80.8443 > 192.0.2.50.40022: Flags [R.], seq 1, ack 612, win 0, length 0
+
+$ curl -sS -X POST --data @order.json http://203.0.113.80:8443/orders
+curl: (56) Recv failure: Connection reset by peer

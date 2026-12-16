@@ -1,0 +1,8 @@
+# Rules for a small web server in 192.0.2.0/24
+default deny
+allow tcp 198.51.100.0/24 192.0.2.10/32 22
+allow tcp any 192.0.2.10/32 80-443
+allow udp 192.0.2.0/24 192.0.2.53/32 53
+allow icmp any any any
+deny tcp any 192.0.2.10/32 8080
+allow tcp 2001:db8::/32 2001:db8:1::10/128 443
