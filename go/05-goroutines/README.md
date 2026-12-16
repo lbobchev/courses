@@ -112,7 +112,7 @@ The "comma ok" pattern works for channels too. When a channel is closed and empt
 
 ```go
 func producer(out chan<- int) {
-    for i := 0; i < 10; i++ {
+    for i := range 10 {
         out <- i
     }
     close(out)
@@ -133,6 +133,17 @@ func main() {
 
 Note the directional channels: `chan<-` (send-only) and `<-chan` (receive-only). These are compile-time guarantees.
 
+## Find Leaked Goroutines (Go 1.27)
+
+A leaked goroutine blocks on a channel, a mutex, or another primitive, and nothing can ever unblock it. The Go 1.27 runtime has a
+`goroutineleak` profile for this. Read it from `runtime/pprof` or from the `/debug/pprof/goroutineleak` endpoint of `net/http/pprof`.
+The runtime can miss a leak when the primitive is reachable from a global variable or from a runnable goroutine.
+
+## Test Time-Based Code (Go 1.25)
+
+The `testing/synctest` package runs a test in a bubble with a fake clock. `synctest.Test` starts the bubble. `synctest.Wait` blocks
+until every goroutine in the bubble is blocked. A `time.Sleep` of one hour in the bubble ends at once.
+
 ## Exercises
 
 1. Start a goroutine that prints "hello" and wait for it (hint: `fmt.Scanln` or `sync.WaitGroup`)
@@ -142,3 +153,9 @@ Note the directional channels: `chan<-` (send-only) and `<-chan` (receive-only).
 5. Use `range` over a channel
 6. Complete the URL size checker in `project/urlchecker.go`
 7. Implement a fan-out pattern: one producer, three consumers
+
+## Sources
+
+- https://go.dev/doc/go1.22 - `for i := range n` (checked 2026-12-16)
+- https://go.dev/doc/go1.27 - the `goroutineleak` profile is generally available; its limits (checked 2026-12-16)
+- https://go.dev/doc/go1.25 - `testing/synctest` is generally available (checked 2026-12-16)

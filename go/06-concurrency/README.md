@@ -13,18 +13,30 @@ In Go, `sync.WaitGroup` tracks running goroutines:
 ```go
 var wg sync.WaitGroup
 
-for i := 0; i < 5; i++ {
-    wg.Add(1)
-    go func(id int) {
-        defer wg.Done()
-        doWork(id)
-    }(i)
+for i := range 5 {
+    wg.Go(func() {
+        doWork(i)
+    })
 }
 
-wg.Wait()  // blocks until all Done()
+wg.Wait()  // blocks until all functions return
 ```
 
-Pattern: `Add` before starting goroutine, `Done` (usually deferred) inside, `Wait` outside.
+Since Go 1.25, `wg.Go` calls `Add(1)`, starts the goroutine, and calls `Done` when the function returns. Before Go 1.25, you wrote
+the three steps yourself:
+
+```go
+for i := range 5 {
+    wg.Add(1)
+    go func() {
+        defer wg.Done()
+        doWork(i)
+    }()
+}
+```
+
+Pattern for the long form: `Add` before you start the goroutine, `Done` (usually deferred) inside, `Wait` outside. Use `wg.Go` in new code.
+Each iteration has its own `i` since Go 1.22, so the closure needs no parameter.
 
 ## `sync.Mutex` vs `lock`
 
@@ -102,8 +114,7 @@ results := make(chan Result, 100)
 // Start workers
 var wg sync.WaitGroup
 for w := 1; w <= 3; w++ {
-    wg.Add(1)
-    go worker(w, jobs, results, &wg)
+    wg.Go(func() { worker(w, jobs, results) })
 }
 
 // Send jobs
@@ -128,7 +139,7 @@ This is the Go equivalent of a producer-consumer queue in C#.
 
 ```go
 ticker := time.NewTicker(time.Second / 3) // 3 operations per second
-for i := 0; i < 10; i++ {
+for i := range 10 {
     <-ticker.C
     doOperation(i)
 }
@@ -176,3 +187,8 @@ This instruments your code to detect data races at runtime. If two goroutines ac
 5. Build a rate limiter from `project/ratelimiter/main.go`
 6. Run with `-race` flag to verify no data races
 7. Replace manual WaitGroup+channel with `errgroup`
+
+## Sources
+
+- https://go.dev/doc/go1.25 - `sync.WaitGroup.Go` (checked 2026-12-16)
+- https://go.dev/doc/go1.22 - `for i := range n` and a new loop variable for each iteration (checked 2026-12-16)

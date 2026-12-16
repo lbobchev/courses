@@ -61,13 +61,16 @@ Go eliminates ceremony:
 | C# | Go |
 |---|---|
 | `if (x > 0) { ... }` | `if x > 0 { ... }` |
-| `for (int i = 0; i < n; i++)` | `for i := 0; i < n; i++` |
+| `for (int i = 0; i < n; i++)` | `for i := 0; i < n; i++` or `for i := range n` |
 | `while (true)` | `for { ... }` |
 | `foreach (var t in tasks)` | `for _, t := range tasks` |
 | `int x = 5;` | `x := 5` or `var x int = 5` |
 | `var y = "hello";` | `y := "hello"` |
 
 The braces `{` must be on the same line as the control structure — `if x {` not `if x\n{`.
+
+Since Go 1.22, `for i := range n` counts from 0 to n-1. Use it when you only need the counter. Also since Go 1.22, each iteration has its own
+copy of the loop variable. A closure that a goroutine runs in the loop body sees the value of its own iteration.
 
 ## `:=` vs `var`
 
@@ -116,3 +119,7 @@ In C#, there's editorconfig and analyzers but no single canonical formatter. Go'
 5. Build and run the todo app in `project/todo.go`
 6. Run `go fmt ./...` on your code
 7. Compare binary sizes: build your todo app and compare with a .NET self-contained publish
+
+## Sources
+
+- https://go.dev/doc/go1.22 - `for i := range n` and the loop variable that is new for each iteration (Go 1.22) (checked 2026-12-16)

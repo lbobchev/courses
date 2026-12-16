@@ -9,8 +9,7 @@ import (
 // TODO: Define a Job struct with ID int and Workload int
 // TODO: Define a Result struct with ID int, WorkerID int, and Processed bool
 
-// TODO: Implement worker(id int, jobs <-chan Job, results chan<- Result, wg *sync.WaitGroup)
-//   - defer wg.Done()
+// TODO: Implement worker(id int, jobs <-chan Job, results chan<- Result)
 //   - Range over jobs channel
 //   - Simulate work with time.Sleep(time.Duration(j.Workload) * time.Millisecond)
 //   - Send Result to results channel
@@ -21,7 +20,7 @@ func main() {
 
 	// TODO: Create buffered channels for jobs (cap numJobs) and results (cap numJobs)
 
-	// TODO: Start numWorkers goroutines, each running worker()
+	// TODO: Start numWorkers goroutines, each running worker() through wg.Go
 
 	// TODO: Send numJobs jobs to jobs channel, then close it
 

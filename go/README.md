@@ -17,8 +17,19 @@ A progressive, project-based Go curriculum for experienced C# developers. 8 modu
 
 ## Quick Start
 
+Install Go 1.27 or newer. Each module has its own `go.mod` file, so do not run `go mod init` again.
+
 ```bash
-cd 01-hello/project
-go mod init todo
-go run todo.go
+cd 01-hello
+go run ./project
 ```
+
+The `project/` folders are starters with `TODO` tasks. Their code does not build until you finish the tasks. To run a finished
+example, use the solution:
+
+```bash
+cd 01-hello
+go run ./solution list
+```
+
+Tested with: Go 1.27.5 (the `golang:1.27` Docker image), 2026-12-16. See `UPDATES.md` for the list of changes.

@@ -17,8 +17,7 @@ type Result struct {
 	Processed bool
 }
 
-func worker(id int, jobs <-chan Job, results chan<- Result, wg *sync.WaitGroup) {
-	defer wg.Done()
+func worker(id int, jobs <-chan Job, results chan<- Result) {
 	for j := range jobs {
 		fmt.Printf("Worker %d processing job %d (workload: %dms)\n", id, j.ID, j.Workload)
 		time.Sleep(time.Duration(j.Workload) * time.Millisecond)
@@ -35,8 +34,7 @@ func main() {
 
 	var wg sync.WaitGroup
 	for i := 1; i <= numWorkers; i++ {
-		wg.Add(1)
-		go worker(i, jobs, results, &wg)
+		wg.Go(func() { worker(i, jobs, results) })
 	}
 
 	for i := 1; i <= numJobs; i++ {

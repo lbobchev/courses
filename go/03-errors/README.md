@@ -107,6 +107,16 @@ if errors.As(err, &pathErr) {
 }
 ```
 
+Since Go 1.26, `errors.AsType` is the type-safe form of `errors.As`. It needs no pointer variable:
+
+```go
+if pathErr, ok := errors.AsType[*os.PathError](err); ok {
+    fmt.Println("Path:", pathErr.Path)
+}
+```
+
+The release notes say it is faster than `errors.As` and, in most cases, easier to use.
+
 C# equivalent:
 
 ```csharp
@@ -169,7 +179,11 @@ defer func() {
 1. Write a function that reads a file and returns `(string, error)`
 2. Create a sentinel error `ErrInvalidInput` and use `errors.Is`
 3. Wrap an error with context using `fmt.Errorf("context: %w", err)`
-4. Use `errors.As` to extract a custom error type
+4. Use `errors.As` or `errors.AsType` to extract a custom error type
 5. Implement `defer` for cleanup in a file-copy function
 6. Complete the `cp` implementation in `project/cp.go`
 7. Create a `SafeDivide` function that recovers from division by zero
+
+## Sources
+
+- https://go.dev/doc/go1.26 - `errors.AsType`, a generic and type-safe version of `errors.As` (checked 2026-12-16)

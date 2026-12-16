@@ -58,6 +58,18 @@ idStr := r.PathValue("id")
 
 Before 1.22, routing required third-party libraries or manual method checking. Now the standard library is competitive with frameworks like Chi or Gorilla.
 
+## Cross-Origin Protection (Go 1.25)
+
+`http.CrossOriginProtection` rejects unsafe cross-origin requests from browsers. It uses the `Sec-Fetch-Site` header, so it needs no
+token and no cookie. This is the Go answer to the anti-forgery token of ASP.NET Core.
+
+## `encoding/json` and `encoding/json/v2` (Go 1.27)
+
+Go 1.27 adds the packages `encoding/json/v2` and `encoding/json/jsontext`. The `encoding/json` package now uses the v2
+implementation. The v1 API stays supported, and you do not have to migrate. The v2 rules are stricter: invalid UTF-8 and duplicate
+object names are errors. To go back to the old implementation, build with `GOEXPERIMENT=nojsonv2`. The release notes say the
+opt-out will go in a later release. This module uses `encoding/json`.
+
 ## Struct Tags for JSON
 
 ```go
@@ -145,3 +157,9 @@ app.Use(async (context, next) => {
 5. Implement a JSON error response helper
 6. Complete the todo REST API in `project/main.go`
 7. Test with `curl` — `curl http://localhost:8080/api/todos`
+
+## Sources
+
+- https://go.dev/doc/go1.27 - `encoding/json/v2`, `encoding/json/jsontext`, and `encoding/json` backed by v2; `GOEXPERIMENT=nojsonv2` (checked 2026-12-16)
+- https://go.dev/doc/go1.25 - `http.CrossOriginProtection` (checked 2026-12-16)
+- https://go.dev/doc/go1.22 - method patterns in `http.ServeMux` (checked 2026-12-16)

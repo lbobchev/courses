@@ -85,7 +85,7 @@ C# 8+ has similar with `IShape : ICalculations` but it's inheritance rather than
 Go's empty interface has no methods, so every type satisfies it:
 
 ```go
-var v any  // was interface{}
+var v any  // same type as interface{}
 v = 42
 v = "hello"
 v = Circle{Radius: 5}
@@ -130,6 +130,44 @@ var _ Shape = Circle{}     // for value receiver
 
 This compiles to nothing (zero runtime cost) but fails at compile time if `Circle` doesn't implement `Shape`. It's the Go equivalent of C#'s explicit interface declaration.
 
+## Generic Methods and Iterators
+
+Go 1.23 added range over function. A function of type `iter.Seq[V]` works as the source of a `for ... range` loop:
+
+```go
+func Evens(limit int) iter.Seq[int] {
+    return func(yield func(int) bool) {
+        for i := 0; i < limit; i += 2 {
+            if !yield(i) {
+                return
+            }
+        }
+    }
+}
+
+for v := range Evens(10) {
+    fmt.Println(v)
+}
+```
+
+Go 1.27 added generic methods. A method declaration can have its own type parameters:
+
+```go
+type Box struct{ items []any }
+
+func (b *Box) Count[T any]() int {
+    n := 0
+    for _, it := range b.items {
+        if _, ok := it.(T); ok {
+            n++
+        }
+    }
+    return n
+}
+```
+
+An interface method cannot have type parameters. A generic method cannot implement an interface method.
+
 ## Exercises
 
 1. Define a `Speaker` interface with `Speak() string` and make 3 types satisfy it
@@ -139,3 +177,8 @@ This compiles to nothing (zero runtime cost) but fails at compile time if `Circl
 5. Add a compile-time check for your shapes
 6. Complete the shape calculator in `project/shapes.go`
 7. Implement a custom `io.Writer` that counts bytes written
+
+## Sources
+
+- https://go.dev/doc/go1.27 - generic methods and the rule for interfaces (checked 2026-12-16)
+- https://go.dev/doc/go1.23 - range over function, the `iter` package, and iterator functions in `slices` and `maps` (checked 2026-12-16)

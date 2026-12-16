@@ -34,9 +34,9 @@ func main() {
 	timeout := 10 * time.Second
 
 	for _, u := range urls {
-		go func(url string) {
-			results <- checkURL(url, timeout)
-		}(u)
+		go func() {
+			results <- checkURL(u, timeout)
+		}()
 	}
 
 	for range urls {

@@ -4,12 +4,12 @@ import (
 	"context"
 	"encoding/json"
 	"log"
+	"math/rand/v2"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
-	"math/rand"
 )
 
 var levels = []string{"INFO", "WARN", "ERROR", "DEBUG"}
@@ -23,7 +23,7 @@ var messages = map[string][]string{
 
 func generateLogs(ctx context.Context, source string, agg *Aggregator) {
 	msgs := messages[source]
-	ticker := time.NewTicker(time.Duration(100+rand.Intn(400)) * time.Millisecond)
+	ticker := time.NewTicker(time.Duration(100+rand.IntN(400)) * time.Millisecond)
 	defer ticker.Stop()
 
 	for {
@@ -32,8 +32,8 @@ func generateLogs(ctx context.Context, source string, agg *Aggregator) {
 			log.Printf("Source %s shutting down", source)
 			return
 		case <-ticker.C:
-			level := levels[rand.Intn(len(levels))]
-			msg := msgs[rand.Intn(len(msgs))]
+			level := levels[rand.IntN(len(levels))]
+			msg := msgs[rand.IntN(len(msgs))]
 			agg.Add(LogEntry{
 				Source:    source,
 				Level:     level,
@@ -78,7 +78,7 @@ func main() {
 	})
 
 	mux.HandleFunc("GET /stats", func(w http.ResponseWriter, r *http.Request) {
-		stats := map[string]interface{}{
+		stats := map[string]any{
 			"total_entries": agg.Len(),
 			"sources":       agg.Sources(),
 		}
