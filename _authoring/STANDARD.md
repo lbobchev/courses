@@ -11,6 +11,7 @@ background), not C# developers.
 1. Remove every C#/.NET reference (C# code blocks, "Key C# Contrast", "vs Task.Run", "like LINQ", and so on).
    Where a comparison helps, use a short "Coming from another language" box that names 2-3 common languages
    (for example Java, Python, JavaScript, C#) neutrally. Max 6 lines.
+   Exception (owner decision of 2026-12-16): `go`, `rust`, `python`, `react`, and `angular` keep their "for C# engineers" framing.
 2. No cross-module references: never write "as in module 3", "previous module", "next module". If the module
    needs a concept, list it under Prerequisites as a SKILL ("You can write a function that returns an error")
    and give a 3-8 line recap inside the README.

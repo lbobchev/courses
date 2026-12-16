@@ -32,11 +32,11 @@ with `TODO(n)` tasks and tests that fail until the tasks are done), and `solutio
 | `security` (new) | OWASP Top 10:2025, ASVS 5.0, NIST, CIS, CWE | 21 | Complete. 21 code modules pass 965 checks. |
 | `cloud` (new) | CNCF, Twelve-Factor, OCI, Kubernetes, OpenTelemetry, SLSA, FinOps | 12 | Complete. 11 code modules pass 406 checks. |
 | `ai-native` (new) | Claude API with `claude-opus-5-5`, Claude Code, MCP, OWASP LLM lists | 12 | Complete. 11 code modules pass 656 checks. |
-| `go` | Go 1.27 | 8 | Updated. Still written for C# developers. |
-| `rust` | Rust 1.100, edition 2024 | 8 | Updated. Still written for C# developers. |
-| `python` | Python 3.15 | 8 | Updated. Still written for C# developers. |
-| `react` | React 19.3, Next.js 16.5, Vite 8, TypeScript 7 | 7 | Updated. Still written for C# developers. |
-| `angular` | Angular 22.3, TypeScript 6.0 | 7 | Updated. Still written for C# developers. |
+| `go` | Go 1.27 | 8 | Updated. Written for C# developers (owner decision). |
+| `rust` | Rust 1.100, edition 2024 | 8 | Updated. Written for C# developers (owner decision). |
+| `python` | Python 3.15 | 8 | Updated. Written for C# developers (owner decision). |
+| `react` | React 19.3, Next.js 16.5, Vite 8, TypeScript 7 | 7 | Updated. Written for C# developers (owner decision). |
+| `angular` | Angular 22.3, TypeScript 6.0 | 7 | Updated. Written for C# developers (owner decision). |
 
 ## What the December 2026 work did
 
@@ -92,15 +92,18 @@ Docker gives the target toolchains: `golang:1.27`, `rust:1.100`, `python:3.15-sl
 TLS certificates, so `npm install` and `pip install` fail inside a container. Install on the host and mount the result, or mount the
 host certificate bundle.
 
+## Decisions made
+
+- **2026-12-16, C# framing:** the owner keeps the "for C# engineers" framing of `go`, `rust`, `python`, `react`, and `angular`.
+  Hard rule 1 of `STANDARD.md` (no C# references) does not apply to these five courses. It applies to all other courses.
+
 ## Open work
 
 ### Decisions for the owner
 
-1. **C# framing.** `go`, `rust`, `python`, `react`, and `angular` are still "for C# engineers". `STANDARD.md` asks for a general
-   audience. The decision from the earlier handoff is still open: rewrite them to the standard, or keep them, or remove them.
-2. **Go starters.** The `go/*/project` starters do not compile until the learner does the tasks (unused imports, missing types).
+1. **Go starters.** The `go/*/project` starters do not compile until the learner does the tasks (unused imports, missing types).
    `STANDARD.md` says that a starter must build. The update did not change this design.
-3. **Live Claude API examples.** Each `ai-native` module that calls the API ships a `live_demo.py` for `claude-opus-5-5`. No live
+2. **Live Claude API examples.** Each `ai-native` module that calls the API ships a `live_demo.py` for `claude-opus-5-5`. No live
    call ran, because a call needs credentials and costs money. Run them one time with an account before the modules are sold.
 
 ### Work that a next session can do

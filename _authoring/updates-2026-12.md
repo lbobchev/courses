@@ -7,7 +7,7 @@ Read `WAVE-2026-12.md` first. This spec is for `go`, `rust`, `python`, `react`, 
 The task is a CURRENCY update. It is not a rewrite.
 
 Keep: the module list, the folder names, the teaching order, the "for C# engineers" framing of `go`, `rust`, `python`, `react`,
-`angular` (the owner did not decide on that yet), and every correct sentence.
+`angular` (owner decision of 2026-12-16: keep it), and every correct sentence.
 
 Change:
 
