@@ -6,8 +6,7 @@ together), the starters build, and the solutions give no compiler warnings.
 
 ## Parts and modules
 
-Done = `README.md`, `project/`, `solution/` all present and the tests pass. NOTES = the lesson draft (`NOTES.md`) is there but the
-`README.md` is not written yet.
+Done = `README.md`, `project/`, `solution/` all present and the tests pass.
 
 ### 00-history — The history of C: what went wrong, why, and when
 A reading module. No code. State: **Done** (`README.md` present).
@@ -18,14 +17,14 @@ A reading module. No code. State: **Done** (`README.md` present).
 
 ### 02-os-and-systems (7 modules)
 01-processes, 02-filedescriptors, 03-signals, 04-pipes, 05-sharedmem, 06-threads: **Done**.
-07-minishell: code and tests Done, **README still to write** (`NOTES.md` present).
+07-minishell: **Done** (`README.md` written 2026-12-16).
 
 ### 03-embedded (7 modules) — State: **all Done**
 01-bitops, 02-nomalloc, 03-volatile, 04-linker, 05-interrupts, 06-sensor, 07-state-machines.
 
 ### 04-networking-security (8 modules)
 01-sockets, 02-http, 03-serverarch, 04-bufferoverflow, 05-formatstring, 06-heapexploit: **Done**.
-07-hardening, 08-securefileserver: code and tests Done, **README still to write** (`NOTES.md` present).
+07-hardening, 08-securefileserver: **Done** (`README.md` written 2026-12-16).
 
 The security modules (04, 05, 06, 07, 08) are a learning lab. The exploit scripts run only against the local lab programs that the
 course ships. Each such module has a notice at the top that says the lab is for authorized, local use only.
@@ -36,10 +35,9 @@ course ships. Each such module has a notice at the top that says the lab is for 
 
 ## To do
 
-1. Write `README.md` for `02-os-and-systems/07-minishell`, `04-networking-security/07-hardening`, and
-   `04-networking-security/08-securefileserver` from their `NOTES.md`. Follow `_authoring/README-WRITER.md`.
-2. Rewrite this part's catalog `clang/README.md`: it still compares C with C#. Make it a product list of the modules, with the level,
-   the time, and the outcomes of each module, for a general developer.
+1. Done on 2026-12-16: the three missing `README.md` files, the product catalog `README.md`, and the compiler audit (`UPDATES.md`).
+2. Open: run the course with GCC 15 and GCC 16 (the course tests ran with GCC 14.2 only) and with a current Clang. This needs these compilers on a machine.
+3. Open: re-read the sources of the three new modules (they list sources that the author did not re-read).
 
 ## Known open points (recorded, not blocking)
 
