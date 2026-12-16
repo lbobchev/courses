@@ -88,6 +88,8 @@ When an owner's scope ends, Rust calls `Drop::drop` automatically. No `using`, n
 
 You can implement `Drop` for your own types (covered later); for now, deriving nothing and relying on the default `Drop` is enough.
 
+Since Rust 1.100 the standard library has `core::mem::DropGuard`. It runs a closure when it is dropped, and `dismiss` cancels the closure. Use it when a cleanup action must run on every exit path of a function.
+
 ## Exercises
 
 ### Exercise 1: Fix the Move
@@ -101,3 +103,7 @@ Implement `Pixel` and `invert_image(image: Vec<Pixel>) -> Vec<Pixel>`. The funct
 ### Exercise 3: Copy vs Move
 
 Add a `Point { x: i32, y: i32 }` that derives `Copy, Clone`. Write a function that takes a `Point` by value. Show that the caller's `Point` is still usable afterwards — because `Copy` types are copied, not moved.
+
+## Sources
+
+- https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/ — `core::mem::DropGuard` is stable in 1.100.0 (checked 2026-12-16).

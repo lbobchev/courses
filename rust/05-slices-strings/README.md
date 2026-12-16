@@ -64,6 +64,13 @@ let back: String = borrowed.to_string(); // &str -> String (allocates)
 
 Rule of thumb: **take `&str` in function parameters, return `String` only when you must allocate.** This is the Rust equivalent of "accept the most general type."
 
+Since Rust 1.100, `str::trim_prefix` and `str::trim_suffix` remove one prefix or suffix. If the text does not match, they return the original slice. Slices (`[T]`) have the same two methods.
+
+```rust
+assert_eq!("v1.2".trim_prefix("v"), "1.2");
+assert_eq!("main.rs".trim_suffix(".rs"), "main");
+```
+
 ### Iteration
 
 ```rust
@@ -87,3 +94,7 @@ Implement `word_count(text: &str) -> HashMap<&str, usize>` using `split_whitespa
 ### Exercise 3: Sort and Print
 
 In `main`, count a sample sentence, collect the `HashMap` into a `Vec`, sort by frequency descending, and print. Also demonstrate one `String` → `&str` and one `&str` → `String` conversion.
+
+## Sources
+
+- https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/ — `str::trim_prefix`, `str::trim_suffix`, `[T]::trim_prefix`, `[T]::trim_suffix` are stable in 1.100.0 (checked 2026-12-16).

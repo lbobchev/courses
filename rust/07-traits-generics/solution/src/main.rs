@@ -63,7 +63,10 @@ impl From<f64> for Circle {
 
 fn main() {
     let c = Circle { radius: 2.0 };
-    let r = Rectangle { width: 3.0, height: 4.0 };
+    let r = Rectangle {
+        width: 3.0,
+        height: 4.0,
+    };
     let s = Square { side: 5.0 };
 
     render_generic(&c);
@@ -75,7 +78,10 @@ fn main() {
 
     let shapes: Vec<Box<dyn Shape>> = vec![
         Box::new(Circle { radius: 1.0 }),
-        Box::new(Rectangle { width: 2.0, height: 3.0 }),
+        Box::new(Rectangle {
+            width: 2.0,
+            height: 3.0,
+        }),
         Box::new(Square { side: 4.0 }),
         Box::new(Circle::from(9.0)),
     ];

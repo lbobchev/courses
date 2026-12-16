@@ -14,17 +14,15 @@
 //       Because Point is Copy, the caller's original stays usable.
 
 fn main() {
-    let image = vec![
-        // TODO: build a couple of Pixels here
-    ];
+    // TODO: Build a Vec<Pixel> named `image` with a couple of Pixels.
 
-    // TODO: Call invert_image(image). Notice `image` is moved afterwards.
-    let inverted = invert_image(image);
+    // TODO: Call invert_image(image) and print the result with {:?}.
+    //       Notice `image` is moved afterwards.
 
     // TODO: Call invert_image again on a CLONE so you keep the original:
     //       let original = vec![Pixel::new(0, 0, 0)];
     //       let inverted2 = invert_image(original.clone());
     //       println!("kept: {:?}", original);
 
-    println!("inverted: {:?}", inverted);
+    println!("TODO: build and invert the pixel buffer");
 }

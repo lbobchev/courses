@@ -56,7 +56,7 @@ fn render<T>(s: &T) where T: Shape { ... }
 fn make_shape() -> impl Shape { Circle { radius: 1.0 } }
 ```
 
-`impl Trait` in return position means "some type implementing `Shape`, chosen by the function." It's still static dispatch — the caller gets a concrete (if hidden) type.
+`impl Trait` in return position means "some type implementing `Shape`, chosen by the function." It's still static dispatch — the caller gets a concrete (if hidden) type. In edition 2024 this type captures all lifetimes in scope (see the `use<..>` bound in the module on lifetimes).
 
 ### Trait Objects (`dyn Trait`) — Runtime Dispatch
 
@@ -77,6 +77,14 @@ for s in &shapes { render_dyn(s); }
 ```
 
 `Box<dyn Shape>` puts the value on the heap with a vtable (like boxing to an interface in C#). Tradeoff: dynamic dispatch + a heap allocation, but heterogeneous collections.
+
+Since Rust 1.86 a trait object converts to the trait object of its supertrait (trait upcasting):
+
+```rust
+trait Supertrait {}
+trait Shape: Supertrait {}
+fn upcast(s: &dyn Shape) -> &dyn Supertrait { s }
+```
 
 ### Generic vs `dyn` — When?
 
@@ -117,3 +125,8 @@ Implement `render_dyn(s: &dyn Shape)`. Build a `Vec<Box<dyn Shape>>` of mixed sh
 ### Exercise 4: `From` Trait
 
 Implement `impl From<f64> for Circle` so `Circle::from(9.0)` constructs a circle. Add the resulting circle to your `Vec<Box<dyn Shape>>`.
+
+## Sources
+
+- https://blog.rust-lang.org/2025/04/03/Rust-1.86.0/ — trait upcasting (checked 2026-12-16).
+- https://doc.rust-lang.org/edition-guide/rust-2024/rpit-lifetime-capture.html — lifetime capture of `impl Trait` in edition 2024 (checked 2026-12-16).

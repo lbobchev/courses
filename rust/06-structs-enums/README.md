@@ -89,6 +89,27 @@ if let Token::Number(n) = token {
 }
 ```
 
+`let ... else` binds a pattern or leaves the current block. In edition 2024 you can also chain `let` patterns and tests with `&&` in an `if` (a "let chain"):
+
+```rust
+if let Some(word) = words.next()
+    && let Ok(n) = word.parse::<f64>()
+    && n > 0.0
+{
+    println!("positive number {n}");
+}
+
+let Some(first) = words.next() else {
+    return Err(ParseError::Empty);
+};
+```
+
+`Option::is_none_or` returns `true` for `None`, or the result of a test on the value. Example: `limit.is_none_or(|n| n > 1)`.
+
+### The Never Type
+
+The type `!` has no values. Since Rust 1.100 you can name it anywhere. A `Result<T, !>` cannot hold an `Err`, so a `match` needs only the `Ok` arm. `std::convert::Infallible` is now an alias for `!`.
+
 ### The `?` Operator
 
 `?` propagates `Err` early — like `throw` but explicit and type-checked:
@@ -120,3 +141,9 @@ Implement `parse_line(line: &str) -> Result<Vec<Token>, ParseError>` that splits
 ### Exercise 4: Describe with `match`
 
 Implement `describe(t: &Token) -> String` using `match` to produce a human-readable form. In `main`, parse `"42 true null \"hello\" x_1 @bad"` and either print each token's description or the error (use a `match` on the `Result`).
+
+## Sources
+
+- https://blog.rust-lang.org/2025/06/26/Rust-1.88.0/ — let chains, edition 2024 only (checked 2026-12-16).
+- https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/ — stable never type `!`; `Infallible` is an alias for `!` (checked 2026-12-16).
+- https://doc.rust-lang.org/std/option/enum.Option.html#method.is_none_or — `Option::is_none_or`, since 1.82.0 (checked 2026-12-16).

@@ -27,6 +27,8 @@ Cargo wraps `rustc` and manages the manifest (`Cargo.toml`), dependencies, and t
 | `cargo run -- args` | Execute with arguments to the program |
 | `cargo build` | Compile to `target/debug/` |
 | `cargo build --release` | Optimized build to `target/release/` |
+| `cargo add <crate>` | Add a dependency to `Cargo.toml` |
+| `cargo info <crate>` | Show the details of a package |
 | `cargo check` | Type-check without producing a binary (fast) |
 | `cargo fmt` | Format the code (like `dotnet format`) |
 | `cargo clippy` | Lint (Rust's style + correctness lints) |
@@ -38,12 +40,17 @@ Cargo wraps `rustc` and manages the manifest (`Cargo.toml`), dependencies, and t
 [package]
 name = "greeter"
 version = "0.1.0"
-edition = "2021"
+edition = "2024"
+rust-version = "1.100"
 
 [dependencies]
 ```
 
 This is your `.csproj`. `[package]` describes the crate; `[dependencies]` lists external crates (NuGet equivalents), fetched from crates.io.
+
+`edition` selects a set of language rules. The edition is set for each crate, and crates of different editions work together. `rust-version` is the lowest compiler version that the crate supports. In edition 2024 the resolver (the part of Cargo that picks dependency versions) is version 3. It reads `rust-version` and prefers dependency versions that the crate can compile with.
+
+To move an old crate to a new edition, run `cargo fix --edition`, then change `edition` in `Cargo.toml`.
 
 ### `fn main()` Signatures
 
@@ -79,6 +86,14 @@ let args: Vec<String> = env::args().collect();
 ```
 
 `use` brings crate items into scope. It is path-based, not namespace-based — there are no namespaces, only modules and crates.
+
+In edition 2024, the functions `std::env::set_var` and `std::env::remove_var` are `unsafe`. Another thread can read the environment at the same time, so a write is not safe. Reading with `env::var` and `env::args` stays safe.
+
+### What Is New in Rust 1.100
+
+- **Dependency cooldown.** Set `global-min-publish-age` in the `[registry]` table of `.cargo/config.toml`. Cargo then skips a package version that is newer than the window. `cargo install` ignores this setting.
+- **Unused dependencies.** The lint `cargo::unused_dependencies` warns about a dependency that the code never uses. It does not check `dev-dependencies`.
+- **Never type.** The type `!` is stable and you can name it in any position, for example `Result<T, !>`.
 
 ## Debugging
 
@@ -117,3 +132,11 @@ cargo run             # → Hello, world!
 ### Exercise 3: Debug Step-Through
 
 Build with `cargo build`, then start `gdb ./target/debug/greeter` (or use nvim DAP). Set a breakpoint at `main`, step with `next`, and inspect the collected args vector. Use `quit` to exit.
+
+## Sources
+
+- https://blog.rust-lang.org/2026/11/12/Rust-1.100.0/ — Rust 1.100.0 items: stable `!`, `global-min-publish-age`, `cargo::unused_dependencies` (checked 2026-12-16).
+- https://doc.rust-lang.org/edition-guide/rust-2024/cargo-resolver.html — edition 2024 implies resolver 3 and the use of `rust-version` (checked 2026-12-16).
+- https://doc.rust-lang.org/edition-guide/rust-2024/index.html — list of the edition 2024 changes, including `unsafe` `std::env::set_var` (checked 2026-12-16). The page `unsafe-env.html` returned HTTP 404 when read. The `unsafe` rule was confirmed with `cargo build` on 1.100: a call to `set_var` without `unsafe` fails with error E0133.
+- https://doc.rust-lang.org/cargo/commands/cargo-add.html — `cargo add` (checked 2026-12-16).
+- https://doc.rust-lang.org/cargo/commands/cargo-info.html — `cargo info` (checked 2026-12-16).

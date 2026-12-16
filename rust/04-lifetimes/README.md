@@ -65,6 +65,19 @@ fn parse_kv(line: &str) -> Option<(&str, &str)> {   // elided: out lives as long
 
 You write explicit lifetimes only when there are **multiple input references** and the output's relationship to them is ambiguous (like `longest`).
 
+### `impl Trait` in the Return Position (Edition 2024)
+
+In edition 2024, a return type of the form `impl Trait` captures all the lifetimes that are in scope. In edition 2021 it captured a lifetime only when the bounds named it. To capture only some parameters, write a `use<..>` bound. This syntax works in all editions.
+
+```rust
+fn words<'a>(text: &'a str) -> impl Iterator<Item = &'a str> + use<'a> {
+    text.split_whitespace()
+}
+fn constant<'a>(x: &'a i32) -> impl Sized + use<> { *x }   // captures nothing
+```
+
+The second function returns a value that does not borrow from `x`. The caller can then drop `x` while it keeps the result.
+
 ### Structs Holding References
 
 A struct that stores a reference needs a lifetime parameter — the struct can't outlive the data it borrows:
@@ -103,3 +116,7 @@ Define `Config<'a>` holding `name: &'a str` and `value: &'a str`. Build one from
 ### Exercise 4: `'static`
 
 Print a `&'static str` literal and annotate its type explicitly to see that string literals outlive everything.
+
+## Sources
+
+- https://doc.rust-lang.org/edition-guide/rust-2024/rpit-lifetime-capture.html — capture rules for `impl Trait` in edition 2024 and `use<..>` (checked 2026-12-16).

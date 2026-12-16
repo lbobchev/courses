@@ -16,7 +16,11 @@ fn parse_config(args: &[String]) -> Result<Config, &'static str> {
     let query = args[1].clone();
     let file_path = args[2].clone();
     let ignore_case = env::var("IGNORE_CASE").map(|v| v == "1").unwrap_or(false);
-    Ok(Config { query, file_path, ignore_case })
+    Ok(Config {
+        query,
+        file_path,
+        ignore_case,
+    })
 }
 
 fn search<'a>(query: &str, contents: &'a str) -> Vec<&'a str> {

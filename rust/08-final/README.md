@@ -95,3 +95,7 @@ cargo run -- the poem.txt       # prints lines containing "the"
 IGNORE_CASE=1 cargo run -- THE poem.txt   # case-insensitive
 ```
 (Create a `poem.txt` in the project dir to test, or point at any text file.)
+
+## Sources
+
+- https://doc.rust-lang.org/edition-guide/rust-2024/index.html — edition 2024 changes; the code in this module compiles on edition 2024 with no source change (checked 2026-12-16).

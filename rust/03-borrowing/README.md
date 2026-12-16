@@ -95,3 +95,7 @@ Implement `count_alpha(chars: &[char]) -> usize` using a **shared** reference. U
 ### Exercise 4: Provoke the Borrow Checker
 
 In `main`, create a shared borrow of the `Vec`, then try to call `shout(&mut ...)` before the shared borrow's last use. Uncomment it and read the compiler error — this is the aliasing rule in action.
+
+## Sources
+
+- https://doc.rust-lang.org/edition-guide/rust-2024/index.html — the edition 2024 changes do not change the borrowing rules of this module (checked 2026-12-16).

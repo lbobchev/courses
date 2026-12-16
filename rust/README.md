@@ -4,9 +4,11 @@ A progressive, project-based Rust curriculum for experienced C# developers. Each
 
 ## Prerequisites
 
+Tested with: Rust 1.100.1 (Docker image `rust:1.100`), edition 2024, Cargo resolver 3, on 2026-12-16. See `UPDATES.md`.
+
 - 7+ years of C# (you know programming — we skip the basics)
 - Unix/Linux environment
-- Rust toolchain: `rustup`, `cargo`, `rustc` (install via https://rustup.rs)
+- Rust toolchain 1.100 or newer: `rustup`, `cargo`, `rustc` (install via https://rustup.rs). Add the tools for the lint and format steps with `rustup component add clippy rustfmt`.
 - `rust-analyzer` + `codelldb` for in-editor debugging (already configured in nvim)
 
 ## Course Structure
@@ -51,6 +53,7 @@ cd 01-toolchain/project
 cargo run                  # builds and runs the project
 cargo run -- Alice        # passes arguments to the program
 cargo clippy              # lints (treat warnings seriously in Rust)
+cargo fmt --check         # checks the code format
 ```
 
 Debugging in nvim: set a breakpoint with `<leader>bp`, start with `<leader>db`, pick **"Launch file (codelldb)"**, and point it at the `target/debug/<binary>` that `cargo build` produces.

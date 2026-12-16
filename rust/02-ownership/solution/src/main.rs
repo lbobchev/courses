@@ -30,7 +30,10 @@ struct Point {
 }
 
 fn shift(p: Point) -> Point {
-    Point { x: p.x + 1, y: p.y + 1 }
+    Point {
+        x: p.x + 1,
+        y: p.y + 1,
+    }
 }
 
 fn main() {
