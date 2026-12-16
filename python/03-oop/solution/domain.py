@@ -3,13 +3,11 @@
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum, auto
-from typing import Protocol
+from typing import Protocol, Self
 
 
-@dataclass
+@dataclass(slots=True)
 class Product:
-    __slots__ = ("sku", "name", "unit_price")
-
     sku: str
     name: str
     unit_price: Decimal
@@ -61,7 +59,7 @@ class Order:
         return sum((item.total for item in self.items), start=Decimal(0))
 
     @classmethod
-    def create(cls, order_id: str, customer: Customer, items: list[LineItem]) -> "Order":
+    def create(cls, order_id: str, customer: Customer, items: list[LineItem]) -> Self:
         return cls(order_id=order_id, customer=customer, items=items)
 
     def add_item(self, item: LineItem) -> None:

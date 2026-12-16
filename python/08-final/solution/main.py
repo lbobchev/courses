@@ -1,7 +1,5 @@
 """RAG Q&A API — complete solution."""
 
-from __future__ import annotations
-
 from collections.abc import AsyncGenerator
 
 from fastapi import FastAPI, UploadFile
@@ -72,7 +70,7 @@ async def query_document(req: QueryRequest) -> StreamingResponse:
     context = "\n\n".join(chunk.text for chunk, _score in results)
     prompt = build_prompt(context, req.query)
 
-    async def stream() -> AsyncGenerator[str, None]:
+    async def stream() -> AsyncGenerator[str]:
         async for token in mock_llm_stream(prompt):
             yield token
 

@@ -10,7 +10,7 @@ Build an ETL pipeline that streams a large CSV, transforms rows using generator 
 ```python
 # Python — lazy sequence via generator
 def read_rows(path: str):
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         for line in f:
             yield line.strip().split(",")
 ```
@@ -57,11 +57,12 @@ Each stage feeds the next lazily — no intermediate lists. This is Python's equ
 
 ```python
 import time
+from collections.abc import Callable
 from functools import wraps
 
-def timer(func):
+def timer[**P, R](func: Callable[P, R]) -> Callable[P, R]:
     @wraps(func)
-    def wrapper(*args, **kwargs):
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
         start = time.perf_counter()
         result = func(*args, **kwargs)
         elapsed = time.perf_counter() - start
@@ -73,6 +74,8 @@ def timer(func):
 def slow_function():
     ...
 ```
+
+`def timer[**P, R]` is the type parameter syntax of PEP 695 (Python 3.12). `P` is a `ParamSpec`: it keeps the parameter types of the wrapped function, so the type checker still sees the real signature. Before Python 3.12, write `P = ParamSpec("P")` and `R = TypeVar("R")` at module level.
 
 | Python | C# |
 |---|---|
@@ -90,7 +93,7 @@ class ManagedFile:
         self.path = path
 
     def __enter__(self):
-        self.file = open(self.path)
+        self.file = open(self.path, encoding="utf-8")
         return self.file
 
     def __exit__(self, exc_type, exc_val, exc_tb):
@@ -106,7 +109,7 @@ from contextlib import contextmanager
 
 @contextmanager
 def managed_file(path: str):
-    f = open(path)
+    f = open(path, encoding="utf-8")
     try:
         yield f
     finally:
@@ -133,6 +136,21 @@ def database_session(conn_string: str):
         conn.close()
 ```
 
+### Newer syntax in this area (Python 3.14)
+
+Python 3.14 (PEP 758) lets you list several exception types in `except` without parentheses, if there is no `as` clause:
+
+```python
+try:
+    call_api()
+except TimeoutError, ConnectionRefusedError:
+    retry()
+```
+
+Python 3.13 and older need `except (TimeoutError, ConnectionRefusedError):`. The `solution/` code uses the parenthesized form so that it runs on Python 3.13.
+
+Python 3.14 also adds template strings (PEP 750). A `t'...'` literal gives a `string.templatelib.Template` object, not a `str`. Code can read the fixed parts and the inserted values before it joins them. Use this when you must treat the inserted values with care, for example in a query or in HTML.
+
 ## Project: ETL Pipeline
 
 Build a streaming ETL pipeline that:
@@ -153,3 +171,10 @@ Build a streaming ETL pipeline that:
 3. Create a `batch(n)` generator that yields chunks of rows
 4. Add an `@timer` decorator to measure each pipeline stage
 5. Compare memory usage of streaming vs loading all at once
+
+## Sources
+
+- https://peps.python.org/pep-0695/ — PEP 695 (Final, Python 3.12): `*Ts` and `**P` mark a TypeVarTuple and a ParamSpec in the bracket list (checked 2026-12-16)
+- https://docs.python.org/3/whatsnew/3.14.html — `except A, B:` without parentheses (PEP 758); template strings and `string.templatelib.Template` (PEP 750) (checked 2026-12-16)
+- https://docs.python.org/3/whatsnew/3.15.html — UTF-8 is the default encoding for `open()` in Python 3.15 (PEP 686) (checked 2026-12-16)
+- https://docs.python.org/3/library/typing.html — `typing.Callable` is deprecated; use `collections.abc.Callable` (checked 2026-12-16)

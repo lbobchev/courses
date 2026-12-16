@@ -1,0 +1,18 @@
+[project]
+name = "python-final-rag"
+version = "0.1.0"
+description = "Final project: RAG document Q&A"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.168.1",
+    "pydantic>=2.14.4",
+    "uvicorn>=0.58.0",
+    "httpx>=0.29.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "mypy>=2.5.0",
+    "ruff>=0.17.7",
+]

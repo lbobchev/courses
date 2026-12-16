@@ -1,18 +1,16 @@
 """ETL Pipeline — complete solution."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from functools import wraps
 from pathlib import Path
 from time import perf_counter
-from typing import Any, Callable, TypeVar
-
-F = TypeVar("F", bound=Callable[..., Any])
+from typing import Any
 
 
-def timer(func: F) -> F:
+def timer[**P, R](func: Callable[P, R]) -> Callable[P, R]:
     """Decorator that prints execution time of the wrapped function."""
     @wraps(func)
-    def wrapper(*args: Any, **kwargs: Any) -> Any:
+    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
         start = perf_counter()
         result = func(*args, **kwargs)
         elapsed = perf_counter() - start
@@ -21,11 +19,11 @@ def timer(func: F) -> F:
     return wrapper
 
 
-def retry(max_attempts: int = 3) -> Callable[[F], F]:
+def retry(max_attempts: int = 3) -> Callable[[Callable[..., Any]], Callable[..., Any]]:
     """Decorator that retries a function on failure."""
-    def decorator(func: F) -> F:
+    def decorator[**P, R](func: Callable[P, R]) -> Callable[P, R]:
         @wraps(func)
-        def wrapper(*args: Any, **kwargs: Any) -> Any:
+        def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:
             last_exc: Exception | None = None
             for attempt in range(1, max_attempts + 1):
                 try:
@@ -41,7 +39,7 @@ def retry(max_attempts: int = 3) -> Callable[[F], F]:
 
 def read_rows(path: str) -> Iterator[list[str]]:
     """Read CSV rows lazily, one line at a time."""
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         next(f)  # skip header
         for line in f:
             stripped = line.strip()
@@ -70,7 +68,7 @@ def transform_rows(rows: Iterator[list[float]], factor: float = 1.1) -> Iterator
 
 def write_rows(rows: Iterator[list[float]], path: str) -> None:
     """Write transformed rows to a CSV file."""
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         f.write("price,quantity,discount\n")
         for row in rows:
             f.write(",".join(f"{v:.2f}" for v in row) + "\n")

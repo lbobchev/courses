@@ -1,7 +1,7 @@
 # Module 05: Dunders & Pattern Matching — Operator Overloading and Structural Pattern Matching
 
 ## Overview
-Python's "dunder" (double-underscore) methods let your objects hook into every language operator and built-in function. Combined with `match/case` structural pattern matching (3.10+), you get a powerful toolkit for building expressive DSLs.
+Python's "dunder" (double-underscore) methods let your objects hook into every language operator and built-in function. Combined with `match/case` structural pattern matching (Python 3.10 or later), you get a powerful toolkit for building expressive DSLs.
 
 ## Key C# → Python Concepts
 
@@ -56,15 +56,17 @@ class Vector:
         self.x = x
         self.y = y
 
-    def __add__(self, other: "Vector") -> "Vector":
+    def __add__(self, other: Vector) -> Vector:
         return Vector(self.x + other.x, self.y + other.y)
 
-    def __mul__(self, scalar: float) -> "Vector":
+    def __mul__(self, scalar: float) -> Vector:
         return Vector(self.x * scalar, self.y * scalar)
 
-    def __rmul__(self, scalar: float) -> "Vector":
+    def __rmul__(self, scalar: float) -> Vector:
         return self * scalar  # handles 3 * v
 ```
+
+The class name `Vector` is used in its own annotations without quotes. This works in Python 3.14 and later (deferred annotations, PEP 649 and PEP 749). For Python 3.13 and older, add `from __future__ import annotations` at the top of the file, or put the names in quotes. The `solution/` file keeps the `__future__` import so that it runs on Python 3.13.
 
 ```csharp
 record Vector(double X, double Y)
@@ -78,7 +80,7 @@ record Vector(double X, double Y)
 
 ### Structural Pattern Matching: `match/case` vs C# Switch
 ```python
-# Python 3.10+
+# Needs Python 3.10 or later
 def evaluate(expr: object) -> int:
     match expr:
         case ("add", int(x), int(y)):
@@ -112,6 +114,17 @@ return expr switch
 | positional patterns on tuples | tuple/list patterns |
 | `{ Prop: value }` | dictionary / class patterns |
 
+### Template strings (Python 3.14)
+
+An f-string gives a `str` at once. A template string (PEP 750) has the prefix `t` and gives a `string.templatelib.Template` object. The object keeps the fixed text and the inserted values apart, so a function can check or escape each value before it builds the final text.
+
+```python
+name = "Ada"
+template = t"Hello {name}"      # Template object, not str
+```
+
+Do not pass a `Template` to `print()` and expect the final text. Write a function that processes the `Template`. The `Template` type needs Python 3.14.
+
 ## Project: S-expression Calculator
 
 An S-expression (`(+ 1 (* 2 3))`) is a Lisp-style nested list where the first element is the operator and the rest are operands. You'll parse and evaluate them using dunders + pattern matching.
@@ -124,3 +137,8 @@ An S-expression (`(+ 1 (* 2 3))`) is a Lisp-style nested list where the first el
 5. ✅ Support `int` and `float` operands
 6. (Bonus) Add an `Env` class to support variables: `(+ x 5)`
 7. (Bonus) Implement `__add__` / `__mul__` on SExpr to build expressions with `+`
+
+## Sources
+
+- https://docs.python.org/3/whatsnew/3.14.html — Template strings (PEP 750) and deferred evaluation of annotations (PEP 649, PEP 749) (checked 2026-12-16)
+- https://docs.python.org/3/library/__future__.html — `from __future__ import annotations` is optional and will be deprecated and removed later (checked 2026-12-16)

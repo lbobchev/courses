@@ -1,12 +1,11 @@
 """CSV Sales Analyzer — complete solution."""
 
 from pathlib import Path
-from typing import TextIO
 
 
 def read_csv(path: str) -> tuple[list[str], list[list[str]]]:
     """Read a CSV file and return (headers, rows)."""
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         lines = f.readlines()
 
     headers = [h.strip() for h in lines[0].split(",")]

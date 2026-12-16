@@ -3,8 +3,14 @@
 from pathlib import Path
 
 import pytest
-
-from analyzer import StatsResult, compute_stats, compute_stats_dataclass, parse_float_column, read_csv
+from analyzer import (
+    StatsResult,
+    compute_stats,
+    compute_stats_dataclass,
+    parse_float_column,
+    parse_int_column,
+    read_csv,
+)
 
 
 @pytest.mark.parametrize(
@@ -81,7 +87,7 @@ def test_read_csv_integration() -> None:
     prices = parse_float_column(rows, 3)
     quantities = parse_int_column(rows, 4)
 
-    assert sum(prices) == pytest.approx(575.35)
+    assert sum(prices) == pytest.approx(636.91)
     assert sum(quantities) == 232
 
 

@@ -34,6 +34,20 @@ Console.WriteLine(p == new Point(1, 2));  // True
 | `ToString()` | Auto-generated (`{ get; init; }`) | `__repr__` auto-generated |
 | Deconstruct | Auto-generated (`var (x, y) = p`) | Manual via `__iter__` |
 
+Two parameters make a dataclass closer to a record and smaller in memory:
+
+```python
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Point:
+    x: int
+    y: int
+
+p = Point(x=1, y=2)    # kw_only: arguments need names
+# p.x = 5              # FrozenInstanceError
+```
+
+`slots` and `kw_only` need Python 3.10. Python 3.15 adds a built-in `frozendict` (PEP 814). It is an immutable mapping that is hashable if all keys and values are hashable. It is not a subclass of `dict`.
+
 ### `@property` vs C# Properties
 
 ```python
@@ -128,6 +142,8 @@ class Point:
         self.y = y
 ```
 
+For a dataclass, do not write `__slots__` by hand. Use `@dataclass(slots=True)`. The decorator creates the class with `__slots__` for you.
+
 Each Python object normally has a `__dict__` for dynamic attributes. `__slots__` replaces it with a fixed-size tuple of descriptors — ideal for millions of small objects.
 
 ### `@classmethod` and `@staticmethod`
@@ -137,7 +153,7 @@ class Order:
     tax_rate: float = 0.08  # class variable
 
     @classmethod
-    def from_cart(cls, cart_lines: list[LineItem]) -> Order:
+    def from_cart(cls, cart_lines: list[LineItem]) -> Self:
         """Alternative constructor — like a named factory method."""
         return cls(items=cart_lines)
 
@@ -148,6 +164,9 @@ class Order:
 ```
 
 - `@classmethod` receives `cls` instead of `self` — used for factory methods
+- Annotate a factory with `Self` (`from typing import Self`, Python 3.11) so that a subclass gets its own type back. The `Order.create` method in the solution does this.
+- Mark a method that replaces a base-class method with `@override` (Python 3.12). A type checker then reports a wrong name.
+- A class name in an annotation inside the class body (`list[LineItem]` or `Order`) needs no quotes in Python 3.14 and later. On Python 3.13 use quotes or `Self`.
 - `@staticmethod` receives nothing — plain function namespaced in a class
 
 ### Composition over Inheritance
@@ -182,11 +201,19 @@ Build the domain model for an e-commerce system with:
 2. Use `@property` for computed fields (`total`)
 3. Use a `Protocol` for `Discountable` (items that can have discounts)
 4. Use `@classmethod` for `Order.create(...)` factory
-5. Use `__slots__` on at least one class
+5. Use `slots=True` (or `__slots__`) on at least one class
 
 ### Exercises
 1. Add a `LoyaltyDiscount` protocol and implement percentage-off
 2. Add `@property` validation on `unit_price` (must be > 0)
 3. Implement `__post_init__` to validate line item quantities
 4. Add a `ShippingLabel` protocol and implement for `Address`
-5. Compare memory usage with/without `__slots__` using `pympler`
+5. Compare memory usage with/without `__slots__` using `pympler` or `tracemalloc` (standard library)
+
+## Sources
+
+- https://docs.python.org/3/library/dataclasses.html — `slots=True` and `kw_only=True` were added in Python 3.10 (checked 2026-12-16)
+- https://docs.python.org/3/library/typing.html — `Self` was added in Python 3.11 (checked 2026-12-16)
+- https://docs.python.org/3/whatsnew/3.12.html — `@typing.override` (PEP 698) (checked 2026-12-16)
+- https://docs.python.org/3/whatsnew/3.14.html — Deferred evaluation of annotations (PEP 649, PEP 749): forward references need no quotes (checked 2026-12-16)
+- https://docs.python.org/3/whatsnew/3.15.html — `frozendict` built-in (PEP 814): immutable, hashable if keys and values are hashable, not a `dict` subclass (checked 2026-12-16)

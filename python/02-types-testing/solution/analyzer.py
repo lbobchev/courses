@@ -13,7 +13,7 @@ class StatsProvider(Protocol):
     def compute(self, values: list[float]) -> dict[str, float]: ...
 
 
-@dataclass
+@dataclass(frozen=True, slots=True)
 class StatsResult:
     """Python @dataclass → auto __init__, __repr__, __eq__.
     C# equivalent: record StatsResult(double Total, double Avg, double Min, double Max);
@@ -26,7 +26,7 @@ class StatsResult:
 
 def read_csv(path: str) -> tuple[list[str], list[list[str]]]:
     """Read a CSV file and return (headers, rows)."""
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         lines = f.readlines()
 
     headers = [h.strip() for h in lines[0].split(",")]

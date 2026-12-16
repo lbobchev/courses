@@ -1,10 +1,10 @@
 """Stock Price Lookup API — complete solution with FastAPI + async."""
 
 import asyncio
-from datetime import datetime, timezone
-from typing import Any
+import random
+from datetime import UTC, datetime
+from typing import Annotated, Any
 
-import httpx
 import uvicorn
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
@@ -43,7 +43,6 @@ async def fetch_stock(symbol: str) -> dict[str, Any]:
         raise ValueError(f"Unknown symbol: {symbol_upper}")
 
     base_price = FAKE_PRICES[symbol_upper]
-    import random
     change = round(random.uniform(-5.0, 5.0), 2)
     new_price = round(base_price + change, 2)
     change_pct = f"{change / base_price * 100:+.2f}%"
@@ -53,7 +52,7 @@ async def fetch_stock(symbol: str) -> dict[str, Any]:
         "price": new_price,
         "change": change,
         "change_percent": change_pct,
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
     }
 
 
@@ -71,7 +70,7 @@ async def get_stock(symbol: str) -> StockPrice:
 
 
 @app.get("/stocks")
-async def get_stocks(symbols: list[str] = Query(...)) -> list[StockPrice]:
+async def get_stocks(symbols: Annotated[list[str], Query()]) -> list[StockPrice]:
     """GET /stocks?symbols=AAPL&symbols=GOOG&symbols=MSFT
     Fetches multiple stocks concurrently using asyncio.gather.
 
@@ -101,4 +100,4 @@ async def root() -> dict[str, Any]:
 
 
 if __name__ == "__main__":
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)

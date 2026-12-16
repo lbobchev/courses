@@ -3,11 +3,11 @@
 Build a streaming pipeline using generators and decorators.
 """
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
-from typing import Any, Callable, TextIO
+from typing import Any, TextIO
 
 
 # TODO: Implement a @timer decorator that measures execution time

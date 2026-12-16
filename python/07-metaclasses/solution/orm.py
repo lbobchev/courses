@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any
 
 
 class Field:
@@ -84,7 +84,7 @@ class ModelMeta(type):
                 self.age = age
         """
         params = []
-        body_lines = ["def __init__(self"]
+        body_lines: list[str] = []
         for fname, field in fields.items():
             type_name = field.type_.__name__
             default_repr = repr(field.default)
@@ -92,8 +92,8 @@ class ModelMeta(type):
             body_lines.append(f"    self.{fname} = {fname}")
         body_lines.append("")
 
-        sig = ", *, ".join(params) if params else ""
-        header = f"def __init__(self, {sig}) -> None:"
+        sig = ", ".join(params)
+        header = f"def __init__(self, *, {sig}) -> None:"
         body = "\n".join(body_lines)
 
         return f"{header}\n{body}"

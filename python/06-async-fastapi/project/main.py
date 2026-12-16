@@ -40,7 +40,7 @@ async def fetch_stock(symbol: str) -> dict[str, Any]:
 # C# equivalent: [HttpGet("{symbol}")]
 # Use FastAPI decorator: @app.get("/stock/{symbol}")
 # - Accept symbol: str as path parameter
-# - Return a StockPrice model (FastJSON auto-serializes)
+# - Return a StockPrice model (FastAPI serializes it to JSON)
 # - Raise HTTPException(404) for invalid symbols
 # C# equivalent: return NotFound() or throw new HttpResponseException(404)
 ...
@@ -55,4 +55,4 @@ async def fetch_stock(symbol: str) -> dict[str, Any]:
 
 # TODO: Add if __name__ == "__main__": block to run with uvicorn
 # C# equivalent: app.Run();
-# Python: uvicorn.run(app, host="0.0.0.0", port=8000)
+# Python: uvicorn.run(app, host="127.0.0.1", port=8000)

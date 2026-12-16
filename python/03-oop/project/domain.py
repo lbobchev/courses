@@ -9,8 +9,7 @@ from enum import Enum, auto
 from typing import Protocol
 
 
-# TODO: Add __slots__ = ("sku", "name", "unit_price")
-# TODO: Add @dataclass decorator
+# TODO: Add @dataclass(slots=True) to define __slots__ and the dataclass methods
 # TODO: Validate unit_price > 0 in __post_init__
 class Product:
     sku: str

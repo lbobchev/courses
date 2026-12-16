@@ -30,7 +30,7 @@ for item in items:
 
 ```csharp
 // C# — braces define blocks
-for (var item in items)
+foreach (var item in items)
 {
     if (item > 0)
     {
@@ -44,7 +44,7 @@ Python enforces consistent indentation (PEP 8: 4 spaces). No `{}`, no `end`, no 
 ### `with open()` vs `using` / `StreamReader`
 ```python
 # Python — context manager
-with open("data.csv") as f:
+with open("data.csv", encoding="utf-8") as f:
     content = f.read()
 # file auto-closed
 ```
@@ -113,12 +113,18 @@ if __name__ == "__main__":
 
 This prevents execution when the module is imported. C# uses top-level statements (or `Main()` in a `class Program`).
 
-### `pip`/`uv` vs NuGet
+### `uv` / `pip` vs NuGet
 ```bash
-# Python
-pip install pandas requests    # or: uv add pandas requests
-pip install -r requirements.txt
+# Python — uv (project file: pyproject.toml, lock file: uv.lock)
+uv add pandas requests
+uv sync
+uv run python analyzer.py sales.csv
+```
+
+```bash
+# Python — second way: pip and a virtual environment
 python -m venv .venv
+pip install pandas requests
 ```
 
 ```bash
@@ -126,6 +132,28 @@ python -m venv .venv
 dotnet add package Newtonsoft.Json
 dotnet restore
 ```
+
+`uv add` writes the package into `pyproject.toml` and updates `uv.lock`. `uv sync` installs the locked versions into `.venv`. Commit `uv.lock`. Do not commit `.venv`.
+
+> Tools box: `ruff` is a linter and code formatter. Run `ruff check` to find problems and `ruff check --fix` to fix the safe ones. In a project that has a `pyproject.toml`, add it with `uv add --dev ruff`.
+
+### Text files and the encoding (Python 3.15)
+A call to `open(path)` without `encoding` used the locale encoding before Python 3.15. Python 3.15 uses UTF-8 by default (PEP 686). To get the old behavior, set `PYTHONUTF8=0` or use `-X utf8=0`. The code of this course sets the encoding in the call, so it runs the same on Python 3.13 and on Python 3.15:
+
+```python
+with open("data.csv", encoding="utf-8") as f:
+    content = f.read()
+```
+
+### Lazy imports (Python 3.15)
+Python 3.15 adds the `lazy` keyword (PEP 810). A lazy import loads the module at the first use.
+
+```python
+lazy import json
+lazy from pathlib import Path
+```
+
+A lazy import is only valid at module level. It is a `SyntaxError` inside a function, a class body, or a `try` block. Code that must run on Python 3.13 cannot use it.
 
 ## Project: CSV Sales Analyzer
 
@@ -160,3 +188,10 @@ Console.WriteLine($"Avg  Price: {prices.Average()}");
 Console.WriteLine($"Min  Price: {prices.Min()}");
 Console.WriteLine($"Max  Price: {prices.Max()}");
 ```
+
+## Sources
+
+- https://docs.python.org/3/whatsnew/3.15.html — UTF-8 default (PEP 686), `lazy import` syntax and its limits (PEP 810) in Python 3.15 (checked 2026-12-16)
+- https://docs.astral.sh/uv/guides/projects/ — `uv add`, `uv sync`, `uv run`, `uv.lock`, and `.venv` behavior (checked 2026-12-16)
+- https://docs.astral.sh/ruff/linter/ — `ruff check` and `ruff check --fix` (checked 2026-12-16)
+- https://docs.astral.sh/ruff/ — Ruff is a linter and formatter (checked 2026-12-16)

@@ -3,8 +3,6 @@
 Text chunking, embeddings, vector search for RAG pipeline.
 """
 
-from __future__ import annotations
-
 import math
 from collections.abc import AsyncGenerator, Iterator
 from dataclasses import dataclass, field

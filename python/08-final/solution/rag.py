@@ -1,12 +1,10 @@
 """RAG Core — complete solution."""
 
-from __future__ import annotations
-
 import asyncio
 import math
 from collections.abc import AsyncGenerator, Iterator
 from dataclasses import dataclass, field
-from typing import Any, Protocol
+from typing import Protocol
 
 
 def chunk_text(
@@ -87,7 +85,7 @@ def build_prompt(context: str, query: str) -> str:
     )
 
 
-async def mock_llm_stream(prompt: str) -> AsyncGenerator[str, None]:
+async def mock_llm_stream(prompt: str) -> AsyncGenerator[str]:
     """Mock LLM that streams a response word by word."""
     response = (
         f"Based on the provided context, the answer relates to the documents uploaded. "

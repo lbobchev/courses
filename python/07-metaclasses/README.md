@@ -15,7 +15,7 @@ class Field:
     def __init__(self, type_: type, default: Any = None):
         self.type_ = type_
         self.default = default
-        self._name = ""  # set by metaclass
+        self._name = ""  # set by __set_name__
 
     def __get__(self, obj: object | None, objtype: type | None = None) -> Any:
         if obj is None:
@@ -79,7 +79,21 @@ class User(Model):
 | — | `@property`: descriptor for computed attributes |
 | — | Metaclasses: customize class creation |
 | — | `__init_subclass__`: lighter alternative to metaclasses |
+| `class Repo<T>` | `class Repo[T]:` (type parameter syntax, Python 3.12) |
 | Attributes defined as auto-properties | Fields declared as class-level descriptor instances |
+
+### Python 3.12 and later: generics and `__set_name__`
+
+Python calls `__set_name__(self, owner, name)` on each descriptor when it creates the class. The descriptor then learns its attribute name. A metaclass does not need to set the name. The solution of this module uses `__set_name__`.
+
+The `QuerySet` class in the solution uses the generic class syntax of PEP 695:
+
+```python
+class QuerySet[T]:
+    def filter(self, **kwargs: Any) -> QuerySet[T]: ...
+```
+
+This syntax needs Python 3.12. Before Python 3.12, write `class QuerySet(Generic[T])` and define `T = TypeVar("T")`. The name `QuerySet[T]` in the return annotation is a forward reference. It needs `from __future__ import annotations` on Python 3.13 and older. Python 3.14 and later evaluate annotations only when needed, so the import is not required there.
 
 ## Project: Mini-ORM
 
@@ -97,3 +111,10 @@ Build a lightweight ORM with:
 5. ✅ Create `Table` — an in-memory collection of models
 6. (Bonus) Add `.first()`, `.count()`, `.delete()` to QuerySet
 7. (Bonus) Add `ForeignKey` descriptor that references another model
+
+## Sources
+
+- https://docs.python.org/3/whatsnew/3.12.html — Type parameter syntax and the `type` statement (PEP 695) (checked 2026-12-16)
+- https://docs.python.org/3/whatsnew/3.14.html — Deferred evaluation of annotations (PEP 649, PEP 749) (checked 2026-12-16)
+- https://docs.python.org/3/library/__future__.html — `from __future__ import annotations` is optional and will be deprecated and removed later (checked 2026-12-16)
+- https://docs.python.org/3/howto/descriptor.html — `type` calls `__set_name__(owner, name)` on each descriptor when a new class is created (checked 2026-12-16)
