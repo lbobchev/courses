@@ -1,4 +1,5 @@
-import { useState, useActionState, useFormStatus, useOptimistic } from 'react'
+import { useState, useActionState, useOptimistic } from 'react'
+import { useFormStatus } from 'react-dom'
 import { z } from 'zod'
 import { submitRegistration, RegistrationSchema, type RegistrationData } from './actions'
 
@@ -113,7 +114,7 @@ function validateStep(data: Partial<RegistrationData>, step: 1 | 2): string | nu
     return null
   } catch (err: unknown) {
     if (err instanceof z.ZodError) {
-      return err.errors.map(e => e.message).join(', ')
+      return err.issues.map(e => e.message).join(', ')
     }
     return 'Validation failed'
   }

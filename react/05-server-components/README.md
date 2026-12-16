@@ -30,7 +30,7 @@ export default async function Page() {
 }
 ```
 
-Key insight: **Server Components run on the server, send only HTML to the client.** No JavaScript bundle for static content.
+Key insight: **Server Components run on the server. The client does not receive their code.** The client receives the rendered result in a data format (the React Server Component Payload, or RSC Payload). Next.js also uses the payload to build the first HTML. A Server Component adds no JavaScript to the client bundle.
 
 ## Server vs Client Components
 
@@ -87,6 +87,62 @@ async function createPost(formData: FormData) {
 ```
 
 No API route needed. This is like ASP.NET's `[HttpPost]` action method, but colocated with the component.
+
+**Security warning:** A Server Action is a public HTTP endpoint. Anyone can send a request to it, also without your form. Validate every input on the server. Check that the user is allowed to do the action. Treat it like an API controller.
+
+## Next.js 16 changes
+
+This module uses Next.js 16 (Turbopack is the default bundler) and React 19.3. These rules differ from older Next.js versions.
+
+**Async request APIs.** `params`, `searchParams`, `cookies()`, `headers()`, and `draftMode()` return a Promise. Synchronous access does not work. Use `await`:
+
+```tsx
+type Props = { params: Promise<{ slug: string }> }
+
+export default async function BlogPostPage({ params }: Props) {
+    const { slug } = await params
+}
+```
+
+Run `npx next typegen` to get the global helper types `PageProps`, `LayoutProps`, and `RouteContext`.
+
+**Turbopack.** `next dev` and `next build` use Turbopack. Do not add `--turbopack` to the scripts. A project that has a custom `webpack` config fails `next build`. Add `--webpack` to opt out.
+
+**`proxy.ts`.** The file `middleware.ts` is now `proxy.ts`, and the export is `proxy`. The `proxy` runs on the Node.js runtime, not on the Edge runtime.
+
+**Linting.** `next lint` does not exist. `next build` does not run lint. Run ESLint or Biome directly.
+
+**Cache Components.** Set `cacheComponents: true` in `next.config.ts` to use the directive `"use cache"`. A cached function or component must be `async`. Set a lifetime with `cacheLife`. Read `cookies()` and `headers()` outside the cached scope and pass the values as arguments.
+
+```tsx
+import { cacheLife } from 'next/cache'
+
+export async function getPosts() {
+    'use cache'
+    cacheLife('hours')
+    return fetchPosts()
+}
+```
+
+After a mutation, `revalidateTag(tag, 'max')` needs a second argument. In a Server Action, `updateTag(tag)` shows the new data in the same request.
+
+This module does not enable `cacheComponents`. Enabling it can cause build errors for data that is not inside `<Suspense>`.
+
+## Security: CVE-2025-55182 and later issues
+
+In December 2025, React published a critical vulnerability in React Server Components (CVE-2025-55182, CVSS 10.0). An attacker without a login could send a crafted HTTP request to a Server Function endpoint and run code on the server. The packages `react-server-dom-webpack`, `react-server-dom-parcel`, and `react-server-dom-turbopack` were affected. A framework that supports Server Components, such as Next.js, uses these packages. An app that has no Server Function endpoints can also be affected.
+
+React then published more issues (denial of service and source code exposure). These versions are the fixed versions for the 19.0, 19.1, and 19.2 lines:
+
+| React line | First fix (CVE-2025-55182) | Fix for the later issues |
+|---|---|---|
+| 19.0.x | 19.0.1 | 19.0.4 |
+| 19.1.x | 19.1.2 | 19.1.5 |
+| 19.2.x | 19.2.1 | 19.2.4 |
+
+For Next.js, the React advisory lists these first-fix versions, for example `15.5.10`, `16.0.11`, and `16.1.5`. The course pins `react` `^19.3.1` and `next` `^16.5.2`. The advisory pages that we read do not list the 19.3 line. Always install the newest patch release, and read the Next.js advisory before you deploy.
+
+Mitigation at the hosting provider is temporary. Upgrade the packages.
 
 ## Streaming and Suspense
 
@@ -151,3 +207,13 @@ project/
 ├── next.config.ts
 └── tsconfig.json
 ```
+
+## Sources
+
+- https://nextjs.org/docs/app/guides/upgrading/version-16 — Turbopack default, async request APIs, `proxy`, `next lint` removed, `revalidateTag` second argument, `updateTag`, `cacheComponents` (checked 2026-12-16).
+- https://nextjs.org/docs/app/api-reference/directives/use-cache — `"use cache"` rules, `cacheLife`, request APIs outside the cached scope (checked 2026-12-16).
+- https://nextjs.org/docs/app/getting-started/server-and-client-components — RSC Payload and how HTML is built (checked 2026-12-16).
+- https://nextjs.org/docs/app/guides/authentication — Server Actions need the same checks as public endpoints (checked 2026-12-16).
+- https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components — CVE-2025-55182, affected packages, first-fix versions (checked 2026-12-16).
+- https://react.dev/blog/2025/12/11/denial-of-service-and-source-code-exposure-in-react-server-components — later issues and fixed versions 19.0.4, 19.1.5, 19.2.4 (checked 2026-12-16).
+- Next.js fixed versions in the table text: taken from the React advisory page. The page has inconsistent numbers for the 15.4 line. Not confirmed on the Next.js advisory.

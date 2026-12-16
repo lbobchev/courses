@@ -6,11 +6,11 @@ import { authenticateUser, createSession, destroySession } from '@/lib/auth'
 import { z } from 'zod'
 
 const LoginSchema = z.object({
-  email: z.string().email(),
+  email: z.email(),
   password: z.string().min(1),
 })
 
-export async function login(formData: FormData): Promise<{ error?: string } | void> {
+export async function login(formData: FormData): Promise<{ error?: string }> {
   const email = formData.get('email') as string
   const password = formData.get('password') as string
 
@@ -43,7 +43,7 @@ export async function logout() {
 
 const ProfileSchema = z.object({
   name: z.string().min(1, 'Name is required'),
-  email: z.string().email('Invalid email'),
+  email: z.email('Invalid email'),
 })
 
 export async function updateProfile(formData: FormData): Promise<{ success?: boolean; error?: string }> {
@@ -52,7 +52,7 @@ export async function updateProfile(formData: FormData): Promise<{ success?: boo
 
   const parsed = ProfileSchema.safeParse({ name, email })
   if (!parsed.success) {
-    return { error: parsed.error.errors.map(e => e.message).join(', ') }
+    return { error: parsed.error.issues.map(e => e.message).join(', ') }
   }
 
   await new Promise(resolve => setTimeout(resolve, 500))

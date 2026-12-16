@@ -1,4 +1,5 @@
-import { useActionState, useFormStatus, useOptimistic } from 'react'
+import { useActionState, useOptimistic } from 'react'
+import { useFormStatus } from 'react-dom'
 import { submitRegistration, type RegistrationData } from './actions'
 
 // TODO: Implement SubmitButton using useFormStatus

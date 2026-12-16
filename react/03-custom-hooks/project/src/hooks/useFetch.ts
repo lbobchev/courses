@@ -11,3 +11,7 @@ export type State<T> =
 // - Handle loading, success, error states
 // - Cancel in-flight requests on cleanup
 // - Support nullable URLs (don't fetch if url is null)
+
+export function useFetch<T>(_url: string | null): State<T> {
+  return { status: 'loading' }
+}

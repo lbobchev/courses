@@ -29,7 +29,7 @@ app/
 
 ## Route Groups
 
-Route groups `(groupName)` prevent layout nesting. In C#:
+Route groups `(groupName)` organize routes and let you apply a layout to some routes only. The folder name is not part of the URL. In C#:
 
 ```csharp
 // Areas in ASP.NET
@@ -59,11 +59,14 @@ export async function login(formData: FormData) {
     if (!user) return { error: 'Invalid credentials' }
 
     const session = await createSession(user.id)
-    cookies().set('session', session, { httpOnly: true, secure: true })
+    const cookieStore = await cookies()
+    cookieStore.set('session', session, { httpOnly: true, secure: true, sameSite: 'lax', path: '/' })
 
     redirect('/dashboard')
 }
 ```
+
+In Next.js 16, `cookies()` returns a Promise. You must use `await`. Set the cookie on the server with the options `httpOnly`, `secure`, `sameSite`, and `path`. This course uses a mock session token. In a real app, use a session library (for example `jose` or `iron-session`) or an authentication library.
 
 Server Components check the session:
 
@@ -76,6 +79,14 @@ export default async function DashboardPage() {
     return <DashboardView user={user} data={data} />
 }
 ```
+
+### Where to check authorization
+
+- A Server Action is a public endpoint. Check the session inside every action that changes data.
+- A layout does not re-render on each navigation. Do not use a layout as the only auth check.
+- Put the check in a data access layer: one server-only function (for example `verifySession()`) that every data request calls.
+- `proxy.ts` (the new name of `middleware.ts`) can make a fast redirect from the cookie. It must not be the only check.
+- Return only the fields that the UI needs (a data transfer object, or DTO).
 
 ## Testing with Playwright
 
@@ -106,8 +117,12 @@ Or deploy to any Node.js server:
 
 ```bash
 npm run build
-node .next/standalone/server.js
+npm run start
 ```
+
+For a small Docker image, set `output: 'standalone'` in `next.config.ts`. Then `next build` creates `.next/standalone/server.js`. Without that option the folder does not exist.
+
+The `package.json` file has no `lint` script. `next lint` does not exist in Next.js 16. Add ESLint or Biome and run it in your own script.
 
 ## Exercises
 
@@ -145,3 +160,12 @@ project/
 ├── tsconfig.json
 └── playwright.config.ts
 ```
+
+## Sources
+
+- https://nextjs.org/docs/app/guides/authentication — session cookie options, data access layer, layouts and auth, Server Actions as public endpoints, `proxy` for optimistic checks (checked 2026-12-16).
+- https://nextjs.org/docs/app/guides/upgrading/version-16 — async `cookies()`, `middleware` to `proxy`, `next lint` removed (checked 2026-12-16).
+- https://nextjs.org/docs/app/api-reference/file-conventions/route-groups — route groups are not in the URL; they opt routes into a shared layout (checked 2026-12-16).
+- https://nextjs.org/docs/app/getting-started/deploying — `npm run build` and `npm run start`; Docker standalone output (checked 2026-12-16).
+- https://zod.dev/v4/changelog — Zod 4 API used in the solution (`z.email()`, `.issues`) (checked 2026-12-16).
+- Playwright 1.66 release notes: not read in this update. The solution tests ran as written only up to the build step; see `UPDATES.md`, "Verification" (checked 2026-12-16).

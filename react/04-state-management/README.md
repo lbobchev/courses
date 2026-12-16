@@ -55,7 +55,14 @@ Key concepts:
 - **queryKey** — unique identifier for cached data
 - **queryFn** — function that returns a Promise
 - **staleTime** — how long data is fresh (default 0)
-- **gcTime (cacheTime)** — how long inactive data stays cached
+- **gcTime** — how long inactive data stays cached (v4 name: `cacheTime`)
+
+TanStack Query v5 needs React 18 or later. Each hook takes one options object. These flags matter in v5:
+
+- `isPending` is true when the query has no data yet.
+- `isLoading` is true when `isPending` and `isFetching` are both true.
+- `onSuccess`, `onError`, and `onSettled` do not exist on `useQuery`. Mutations still have them.
+- `useSuspenseQuery` is a hook for Suspense. Its `data` is never `undefined`.
 
 Mutations (writes) invalidate queries:
 
@@ -117,9 +124,9 @@ const ThemeContext = createContext<Theme>('light')
 
 function App() {
     return (
-        <ThemeContext.Provider value="dark">
+        <ThemeContext value="dark">
             <ThemedComponent />
-        </ThemeContext.Provider>
+        </ThemeContext>
     )
 }
 
@@ -127,6 +134,10 @@ function ThemedComponent() {
     const theme = useContext(ThemeContext)  // like DI injection
 }
 ```
+
+React 19 renders the context itself as the provider: `<ThemeContext value="dark">`. The old form `<ThemeContext.Provider>` still works. React will deprecate it, and a codemod converts it.
+
+React 19 also adds the `use` API. `use(ThemeContext)` reads a context like `useContext`. Unlike a hook, you can call `use` after an early return or inside a condition.
 
 For anything more complex, use Zustand or a dedicated state library.
 
@@ -157,3 +168,9 @@ project/
 ├── tsconfig.json
 └── vite.config.ts
 ```
+
+## Sources
+
+- https://tanstack.com/query/latest/docs/framework/react/guides/migrating-to-v5 — single options object, `gcTime`, `isPending` and `isLoading`, removed query callbacks, `useSuspenseQuery` (checked 2026-12-16).
+- https://react.dev/blog/2024/12/05/react-19 — `<Context>` as a provider, the `use` API (checked 2026-12-16).
+- Zustand 5 migration notes: not confirmed. The Zustand documentation host (zustand.docs.pmnd.rs) returned a certificate error from this machine (checked 2026-12-16).

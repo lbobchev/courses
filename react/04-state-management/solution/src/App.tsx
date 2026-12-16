@@ -27,7 +27,7 @@ function Header() {
 
 function App() {
   return (
-    <ThemeContext.Provider value="dark">
+    <ThemeContext value="dark">
       <div style={{ minHeight: '100vh' }}>
         <Header />
         <div style={{ display: 'flex', gap: '2rem', padding: '1rem' }}>
@@ -39,7 +39,7 @@ function App() {
           </div>
         </div>
       </div>
-    </ThemeContext.Provider>
+    </ThemeContext>
   )
 }
 

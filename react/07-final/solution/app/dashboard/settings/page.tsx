@@ -1,6 +1,7 @@
 'use client'
 
-import { useActionState, useFormStatus } from 'react'
+import { useActionState } from 'react'
+import { useFormStatus } from 'react-dom'
 import { updateProfile } from '@/actions/auth'
 
 function SaveButton() {

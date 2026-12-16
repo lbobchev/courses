@@ -71,6 +71,23 @@ function useLocalStorage<T>(key: string, initial: T): [T, (value: T) => void] {
 }
 ```
 
+This hook reads `localStorage` in the `useState` initializer. This works in a client-only app (Vite). In a framework that renders on the server, `localStorage` does not exist on the server. The HTML from the server and the first client render can differ.
+
+React 19.3 adds `browser()` from `react-dom` for this case. It opts a component out of server rendering. The server renders the nearest Suspense fallback.
+
+```tsx
+import { use } from 'react'
+import { browser } from 'react-dom'
+
+function Preferences() {
+    use(browser())
+    const [theme, setTheme] = useLocalStorage('theme', 'light')
+    // ...
+}
+```
+
+Wrap `Preferences` in `<Suspense fallback={...}>`. Next.js 16 recommends this pattern, and not `setState` in a mount Effect, for browser-only state such as `localStorage`.
+
 C# alternative would be a wrapper class:
 
 ```csharp
@@ -162,3 +179,8 @@ project/
 ├── tsconfig.json
 └── vite.config.ts
 ```
+
+## Sources
+
+- https://react.dev/blog/2026/09/09/react-19-3 — `browser()` from `react-dom` (checked 2026-12-16).
+- https://nextjs.org/docs/app/guides/upgrading/version-16 — advice to use `use(browser())` for browser-only state such as `localStorage` (checked 2026-12-16).
