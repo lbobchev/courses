@@ -1,0 +1,62 @@
+[
+ {
+  "id": "d01",
+  "topic": "refunds",
+  "text": "You can return most products within 30 days of delivery. We send the funds back to the original payment method after the warehouse checks the item."
+ },
+ {
+  "id": "d02",
+  "topic": "refunds",
+  "text": "An invoice lists each charge for your subscription. Download invoices as PDF files from the billing page of your account."
+ },
+ {
+  "id": "d03",
+  "topic": "warranty",
+  "text": "The hardware warranty covers manufacturing defects for 24 months. Damage from drops or water is not covered by the warranty."
+ },
+ {
+  "id": "d04",
+  "topic": "shipping",
+  "text": "Standard delivery takes three to five working days. Express delivery arrives on the next working day if you order before noon."
+ },
+ {
+  "id": "d05",
+  "topic": "shipping",
+  "text": "If a parcel arrives damaged, take photos of the box and the product. Send them to support within 7 days to start a claim."
+ },
+ {
+  "id": "d06",
+  "topic": "shipping",
+  "text": "We ship to all countries of the European Union. Customs fees for other countries are paid by the receiver."
+ },
+ {
+  "id": "d07",
+  "topic": "account",
+  "text": "To reset a lost password, choose the link on the sign-in page. We send a one-time link to your registered email address."
+ },
+ {
+  "id": "d08",
+  "topic": "account",
+  "text": "Two-factor authentication adds a second step at sign-in. If the text message with the code does not arrive, use a backup code or the authenticator app."
+ },
+ {
+  "id": "d09",
+  "topic": "account",
+  "text": "You can delete your account in the privacy settings. We remove personal data within 30 days after the request."
+ },
+ {
+  "id": "d10",
+  "topic": "device",
+  "text": "Error E-4012 means that the router cannot reach the update server. Check the cable and restart the router."
+ },
+ {
+  "id": "d11",
+  "topic": "device",
+  "text": "Error E-7731 shows that the battery temperature is too high. Unplug the charger and let the device cool down for ten minutes."
+ },
+ {
+  "id": "d12",
+  "topic": "device",
+  "text": "To restore factory settings, hold the reset button for ten seconds until the status light blinks. This erases all saved networks."
+ }
+]

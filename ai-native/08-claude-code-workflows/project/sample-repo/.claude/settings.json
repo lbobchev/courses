@@ -1,0 +1,3 @@
+{
+  "TODO(2)": "Replace this key. Write permissions (allow, ask, deny, defaultMode) and a PreToolUse hook for Bash that runs .claude/hooks/guard_bash.py."
+}

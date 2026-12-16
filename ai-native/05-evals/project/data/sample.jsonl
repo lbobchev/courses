@@ -1,0 +1,4 @@
+{"id": "math-1", "input": "What is 17 * 23? Reply with the number only.", "expected": "391", "tags": ["math"]}
+{"id": "math-2", "input": "What is 144 / 12? Reply with the number only.", "expected": "12", "tags": ["math"]}
+{"id": "geo-1", "input": "What is the capital of Bulgaria? Reply with the city name only.", "expected": "Sofia", "tags": ["geo"]}
+{"id": "geo-2", "input": "What is the capital of Austria? Reply with the city name only.", "expected": "Vienna", "tags": ["geo"]}

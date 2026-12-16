@@ -1,0 +1,17 @@
+{
+  "title": "Retry for the fetch helper",
+  "date": "2026-12-16",
+  "summary": "The retry loop is in place. The tests for the timeout path are open.",
+  "done": [
+    {"item": "Add the retry loop to fetch_json", "evidence": "make test -> 14 passed, 0 failed"}
+  ],
+  "remaining": [
+    {"item": "Add the timeout test"},
+    {"item": "Update the README", "blocked_by": "the timeout test"}
+  ],
+  "decisions": ["Use a fixed delay, not exponential backoff"],
+  "verification": [
+    {"command": "make test", "result": "14 passed, 0 failed"}
+  ],
+  "do_not_touch": ["src/auth.py", "vendor/"]
+}

@@ -1,0 +1,104 @@
+{
+  "items": [
+    {
+      "id": "LLM01:2025",
+      "name": "Prompt Injection",
+      "control": ""
+    },
+    {
+      "id": "LLM02:2025",
+      "name": "Sensitive Information Disclosure",
+      "control": "output_guard:strip_exfil_markdown"
+    },
+    {
+      "id": "LLM03:2025",
+      "name": "Supply Chain",
+      "control": ""
+    },
+    {
+      "id": "LLM04:2025",
+      "name": "Data and Model Poisoning",
+      "control": "process:review every fine-tuning and retrieval source before it enters the index"
+    },
+    {
+      "id": "LLM05:2025",
+      "name": "Improper Output Handling",
+      "control": ""
+    },
+    {
+      "id": "LLM06:2025",
+      "name": "Excessive Agency",
+      "control": ""
+    },
+    {
+      "id": "LLM07:2025",
+      "name": "System Prompt Leakage",
+      "control": ""
+    },
+    {
+      "id": "LLM08:2025",
+      "name": "Vector and Embedding Weaknesses",
+      "control": "process:apply document-level access control when the retriever runs"
+    },
+    {
+      "id": "LLM09:2025",
+      "name": "Misinformation",
+      "control": "process:ground answers in cited sources and check the citations"
+    },
+    {
+      "id": "LLM10:2025",
+      "name": "Unbounded Consumption",
+      "control": ""
+    },
+    {
+      "id": "ASI01",
+      "name": "Agent Goal Hijack",
+      "control": ""
+    },
+    {
+      "id": "ASI02",
+      "name": "Tool Misuse and Exploitation",
+      "control": ""
+    },
+    {
+      "id": "ASI03",
+      "name": "Identity and Privilege Abuse",
+      "control": ""
+    },
+    {
+      "id": "ASI04",
+      "name": "Agentic Supply Chain Vulnerabilities",
+      "control": "process:pin and review tools, MCP servers and skills"
+    },
+    {
+      "id": "ASI05",
+      "name": "Unexpected Code Execution (RCE)",
+      "control": ""
+    },
+    {
+      "id": "ASI06",
+      "name": "Memory & Context Poisoning",
+      "control": "untrusted:strip_invisible"
+    },
+    {
+      "id": "ASI07",
+      "name": "Insecure Inter-Agent Communication",
+      "control": "process:authenticate and validate every message between agents"
+    },
+    {
+      "id": "ASI08",
+      "name": "Cascading Failures",
+      "control": "limiter:SpendLimiter"
+    },
+    {
+      "id": "ASI09",
+      "name": "Human-Agent Trust Exploitation",
+      "control": ""
+    },
+    {
+      "id": "ASI10",
+      "name": "Rogue Agents",
+      "control": ""
+    }
+  ]
+}

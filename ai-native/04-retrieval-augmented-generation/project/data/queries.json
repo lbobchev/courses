@@ -1,0 +1,163 @@
+[
+ {
+  "id": "q1",
+  "text": "What does error E-4012 mean?",
+  "relevant": [
+   "d10"
+  ],
+  "kind": "lexical",
+  "vector": [
+   -0.3683,
+   -0.2872,
+   -0.2275,
+   0.0387,
+   0.3782,
+   0.3643,
+   -0.198,
+   0.0607,
+   -0.5946,
+   0.2377
+  ]
+ },
+ {
+  "id": "q2",
+  "text": "How to fix code E-7731",
+  "relevant": [
+   "d11"
+  ],
+  "kind": "lexical",
+  "vector": [
+   -0.1055,
+   -0.4788,
+   -0.3226,
+   0.2543,
+   0.0441,
+   0.2847,
+   -0.196,
+   0.0689,
+   -0.106,
+   -0.6734
+  ]
+ },
+ {
+  "id": "q3",
+  "text": "I want to be reimbursed for something I bought",
+  "relevant": [
+   "d01"
+  ],
+  "kind": "semantic",
+  "vector": [
+   0.5527,
+   0.2588,
+   -0.0222,
+   0.2947,
+   0.5312,
+   0.3477,
+   0.0866,
+   -0.248,
+   -0.1181,
+   -0.2327
+  ]
+ },
+ {
+  "id": "q4",
+  "text": "Will it get to my house before Saturday?",
+  "relevant": [
+   "d04"
+  ],
+  "kind": "semantic",
+  "vector": [
+   -0.1059,
+   0.2006,
+   0.0888,
+   -0.3063,
+   0.6806,
+   0.0353,
+   0.3266,
+   -0.1816,
+   0.4927,
+   0.0024
+  ]
+ },
+ {
+  "id": "q5",
+  "text": "I cannot remember my login details",
+  "relevant": [
+   "d07"
+  ],
+  "kind": "semantic",
+  "vector": [
+   -0.1591,
+   0.138,
+   -0.4481,
+   -0.0556,
+   -0.1794,
+   0.3171,
+   0.6055,
+   -0.049,
+   -0.4744,
+   -0.158
+  ]
+ },
+ {
+  "id": "q6",
+  "text": "Who pays when the gadget stops working because of a factory fault?",
+  "relevant": [
+   "d03"
+  ],
+  "kind": "semantic",
+  "vector": [
+   0.0004,
+   -0.1435,
+   0.6737,
+   0.2075,
+   -0.2421,
+   0.4594,
+   -0.0031,
+   -0.0467,
+   -0.1614,
+   0.4296
+  ]
+ },
+ {
+  "id": "q7",
+  "text": "money back for a broken delivery",
+  "relevant": [
+   "d01",
+   "d05"
+  ],
+  "kind": "semantic",
+  "vector": [
+   0.4569,
+   -0.2158,
+   0.5116,
+   -0.1325,
+   0.5219,
+   -0.1543,
+   -0.0333,
+   0.316,
+   -0.2589,
+   0.0345
+  ]
+ },
+ {
+  "id": "q8",
+  "text": "two-factor codes do not arrive by text message",
+  "relevant": [
+   "d08"
+  ],
+  "kind": "semantic",
+  "vector": [
+   0.1375,
+   -0.1921,
+   0.3178,
+   0.1917,
+   -0.142,
+   0.0687,
+   0.743,
+   0.4295,
+   -0.0338,
+   0.2094
+  ]
+ }
+]
