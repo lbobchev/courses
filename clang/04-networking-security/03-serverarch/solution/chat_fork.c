@@ -1,113 +1,58 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <arpa/inet.h>
-#include <sys/socket.h>
-#include <sys/wait.h>
+#include "chat.h"
+
 #include <errno.h>
 #include <signal.h>
+#include <stdio.h>
+#include <string.h>
+#include <sys/socket.h>
+#include <sys/wait.h>
+#include <unistd.h>
 
-#define PORT 9000
-#define BUFSZ 4096
-#define MAX_CLIENTS 256
-
-static int all_clients[MAX_CLIENTS];
-static int client_count = 0;
-
-static void broadcast(const char *msg, size_t len, int sender_fd)
+static void on_sigchld([[maybe_unused]] int sig)
 {
-    for (int i = 0; i < client_count; i++) {
-        if (all_clients[i] != sender_fd && all_clients[i] != -1) {
-            send(all_clients[i], msg, len, 0);
-        }
-    }
+    int saved = errno;
+    while (waitpid(-1, nullptr, WNOHANG) > 0)
+        ;
+    errno = saved;
 }
 
-static int add_client(int fd)
+int main(int argc, char *argv[])
 {
-    for (int i = 0; i < MAX_CLIENTS; i++) {
-        if (all_clients[i] == -1) {
-            all_clients[i] = fd;
-            client_count++;
-            return i;
-        }
+    if (argc != 3) {
+        fprintf(stderr, "usage: %s <host|-> <port>\n", argv[0]);
+        return 2;
     }
-    return -1;
-}
+    const char *host = strcmp(argv[1], "-") == 0 ? nullptr : argv[1];
 
-static void remove_client(int fd)
-{
-    for (int i = 0; i < MAX_CLIENTS; i++) {
-        if (all_clients[i] == fd) {
-            all_clients[i] = -1;
-            client_count--;
-            return;
-        }
+    struct sigaction sa = { .sa_handler = on_sigchld, .sa_flags = SA_RESTART | SA_NOCLDSTOP };
+    sigemptyset(&sa.sa_mask);
+    sigaction(SIGCHLD, &sa, nullptr);
+
+    int listen_fd = chat_listen(host, argv[2]);
+    if (listen_fd < 0) {
+        perror("listen");
+        return 1;
     }
-}
+    printf("listening on port %u\n", chat_port(listen_fd));
+    fflush(stdout);
 
-static void handle_client(int client_fd)
-{
-    char buf[BUFSZ];
-    ssize_t n;
-    while ((n = recv(client_fd, buf, sizeof(buf) - 1, 0)) > 0) {
-        buf[n] = '\0';
-        broadcast(buf, (size_t)n, client_fd);
-    }
-    remove_client(client_fd);
-    close(client_fd);
-    exit(0);
-}
-
-int main(void)
-{
-    int listen_fd, client_fd;
-    struct sockaddr_in addr;
-    socklen_t addrlen;
-
-    for (int i = 0; i < MAX_CLIENTS; i++) all_clients[i] = -1;
-
-    signal(SIGCHLD, SIG_IGN);
-
-    listen_fd = socket(AF_INET, SOCK_STREAM, 0);
-    if (listen_fd < 0) { perror("socket"); exit(1); }
-
-    int opt = 1;
-    setsockopt(listen_fd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
-
-    memset(&addr, 0, sizeof(addr));
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons(PORT);
-    addr.sin_addr.s_addr = htonl(INADDR_ANY);
-    if (bind(listen_fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) { perror("bind"); exit(1); }
-    if (listen(listen_fd, 5) < 0) { perror("listen"); exit(1); }
-
-    printf("Fork chat server on port %d\n", PORT);
-
-    while (1) {
-        addrlen = sizeof(addr);
-        client_fd = accept(listen_fd, (struct sockaddr *)&addr, &addrlen);
-        if (client_fd < 0) { if (errno == EINTR) continue; perror("accept"); continue; }
-
-        if (add_client(client_fd) < 0) {
-            close(client_fd);
+    for (;;) {
+        int fd = accept(listen_fd, nullptr, nullptr);
+        if (fd < 0) {
+            if (errno != EINTR)
+                perror("accept");
             continue;
         }
-
         pid_t pid = fork();
-        if (pid == 0) {
-            close(listen_fd);
-            handle_client(client_fd);
-        } else if (pid < 0) {
+        if (pid < 0) {
             perror("fork");
-            remove_client(client_fd);
-            close(client_fd);
+            close(fd);
+        } else if (pid == 0) {
+            close(listen_fd);
+            chat_echo_session(fd);
+            _exit(0);
         } else {
-            close(client_fd);
+            close(fd);
         }
     }
-
-    close(listen_fd);
-    return 0;
 }

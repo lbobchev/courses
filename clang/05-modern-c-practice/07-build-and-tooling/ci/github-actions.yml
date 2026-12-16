@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_C_COMPILER=${{ matrix.compiler }} -DCMAKE_C_FLAGS="-Werror"
+      - name: Build
+        run: cmake --build build --parallel
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --no-tests=error
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure with AddressSanitizer and UBSan
+        run: cmake -S . -B build-asan -DTEXTSTAT_SANITIZE=ON
+      - run: cmake --build build-asan --parallel
+      - run: ctest --test-dir build-asan --output-on-failure --no-tests=error
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y clang-format clang-tidy cppcheck
+      - name: Configure for the compile database
+        run: cmake -S . -B build
+      - name: Format check
+        run: clang-format --dry-run --Werror src/*.c include/textstat/*.h tests/test_main.c
+      - name: clang-tidy
+        run: clang-tidy -p build --warnings-as-errors='*' src/ts.c src/main.c
+      - name: cppcheck
+        run: cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr -Iinclude -Isrc -Ibuild/generated src
+      - name: GCC static analyzer
+        run: |
+          for f in src/ts.c src/main.c; do
+            gcc -std=c23 -fanalyzer -Werror -Iinclude -Isrc -Ibuild/generated -c "$f" -o /dev/null
+          done

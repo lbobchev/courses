@@ -1,47 +1,51 @@
 #include "ringbuf.h"
 
+#include <stdbit.h>
+
+// TODO(5): add a static_assert that RINGBUF_SIZE is a power of two (stdc_has_single_bit).
+
+[[maybe_unused]] constexpr size_t RINGBUF_MASK = RINGBUF_SIZE - 1;
+
 void ringbuf_init(ringbuf_t *rb)
 {
-    // TODO: set head = tail = 0
+    // TODO(1): set head and tail to 0.
+    (void)rb;
 }
 
-int ringbuf_push(ringbuf_t *rb, uint8_t byte)
+bool ringbuf_push(ringbuf_t *rb, uint8_t byte)
 {
-    // TODO: check if full
-    // calculate next tail: (tail + 1) % RINGBUF_SIZE
-    // store byte, advance tail
-    // return 0 on success, -1 if full
-    (void)rb; (void)byte;
-    return -1;
+    // TODO(1): next = (tail + 1) & RINGBUF_MASK. If next == head the buffer is full.
+    // Otherwise store the byte at tail, set tail = next, return true.
+    (void)rb;
+    (void)byte;
+    return false;
 }
 
-int ringbuf_pop(ringbuf_t *rb, uint8_t *byte)
+bool ringbuf_pop(ringbuf_t *rb, uint8_t *byte)
 {
-    // TODO: check if empty
-    // read byte at head
-    // advance head
-    // return 0 on success, -1 if empty
-    (void)rb; (void)byte;
-    return -1;
+    // TODO(1): if head == tail return false. Else read data[head], advance head, return true.
+    (void)rb;
+    (void)byte;
+    return false;
 }
 
 size_t ringbuf_count(const ringbuf_t *rb)
 {
-    // TODO: return number of elements in buffer
+    // TODO(1): (tail - head) & RINGBUF_MASK.
     (void)rb;
-    return 0;
+    return 99;
 }
 
-int ringbuf_full(const ringbuf_t *rb)
+bool ringbuf_full(const ringbuf_t *rb)
 {
-    // TODO: return 1 if (tail + 1) % SIZE == head
+    // TODO(1): true when (tail + 1) & RINGBUF_MASK == head.
     (void)rb;
-    return 0;
+    return false;
 }
 
-int ringbuf_empty(const ringbuf_t *rb)
+bool ringbuf_empty(const ringbuf_t *rb)
 {
-    // TODO: return 1 if head == tail
+    // TODO(1): true when head == tail.
     (void)rb;
-    return 0;
+    return false;
 }

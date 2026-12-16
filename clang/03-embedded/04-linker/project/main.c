@@ -1,15 +1,45 @@
-// Test program that exercises global variable initialization
+#include <stdint.h>
 
-// TODO: Declare some global variables
-// 1. An initialized global (goes in .data)
-// 2. A zero-initialized global (goes in .bss)
-// 3. A const global (goes in .rodata)
+int g_init = 42;
+int g_zero;
+int g_array[4] = { 1, 2, 3, 4 };
+int g_bss_array[64];
+const int g_const = 100;
 
-void main(void)
+static unsigned check(void)
 {
-    // TODO: Print or compare values of globals
-    // Verify .data was copied correctly
-    // Verify .bss is zero
+    unsigned bad = 0;
+    if (g_init != 42 || g_array[0] != 1 || g_array[3] != 4)
+        bad |= 1u;
+    if (g_zero != 0)
+        bad |= 2u;
+    for (unsigned i = 0; i < 64; i++)
+        if (g_bss_array[i] != 0)
+            bad |= 2u;
+    if (g_const != 100)
+        bad |= 4u;
+    return bad;
+}
 
-    while (1) { }
+#if defined(__arm__)
+static void uart_puts(const char *s)
+{
+    volatile uint32_t *dr = (volatile uint32_t *)0x4000C000u;
+    while (*s)
+        *dr = (uint8_t)*s++;
+}
+#endif
+
+[[noreturn]] void app_main(void)
+{
+    unsigned bad = check();
+#if defined(HOST_SIM) && defined(__x86_64__)
+    long code = bad;
+    __asm__ volatile ("syscall" : : "a"(231), "D"(code) : "rcx", "r11", "memory");
+#elif defined(__arm__)
+    uart_puts(bad == 0 ? "OK\n" : "FAIL\n");
+#else
+    (void)bad;
+#endif
+    for (;;) { }
 }

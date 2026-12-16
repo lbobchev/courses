@@ -1,0 +1,2 @@
+usage: run_limited.sh SECONDS COMMAND [ARG...]
+wrapper exit: 2

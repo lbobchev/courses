@@ -1,56 +1,48 @@
-#define _GNU_SOURCE
+#define _POSIX_C_SOURCE 200809L
+
+#include "shmring.h"
+
+#include <errno.h>
 #include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
 #include <string.h>
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <sys/stat.h>
+#include <time.h>
 
-#define SHM_NAME "/my_shared_mem"
-#define SHM_SIZE 4096
+static void sleep_ms(long ms)
+{
+    struct timespec ts = {.tv_sec = ms / 1000, .tv_nsec = (ms % 1000) * 1'000'000L};
+    nanosleep(&ts, nullptr);
+}
 
-typedef struct {
-    volatile int ready;
-    char message[256];
-} SharedData;
-
-int main(void) {
-    int fd = shm_open(SHM_NAME, O_CREAT | O_RDWR, 0644);
-    if (fd == -1) {
-        perror("shm_open");
+int main(int argc, char *argv[])
+{
+    const char *name = argc > 1 ? argv[1] : "/clang-course-ring";
+    void *addr;
+    if (region_create(name, sizeof(ring), &addr) == -1) {
+        fprintf(stderr, "%s: create %s: %s\n", argv[0], name, strerror(errno));
         return 1;
     }
+    ring *r = addr;
+    ring_init(r);
+    fprintf(stderr, "producer: ready on %s\n", name);
 
-    if (ftruncate(fd, SHM_SIZE) == -1) {
-        perror("ftruncate");
-        shm_unlink(SHM_NAME);
-        return 1;
+    char line[RING_MSG_MAX + 2];
+    int status = 0;
+    while (fgets(line, sizeof line, stdin) != nullptr) {
+        size_t length = strcspn(line, "\n");
+        if (ring_push_wait(r, line, length) == -1) {
+            fprintf(stderr, "%s: push: %s\n", argv[0], strerror(errno));
+            status = 1;
+            break;
+        }
     }
-
-    SharedData *data = mmap(NULL, SHM_SIZE, PROT_READ | PROT_WRITE,
-                            MAP_SHARED, fd, 0);
-    if (data == MAP_FAILED) {
-        perror("mmap");
-        shm_unlink(SHM_NAME);
-        return 1;
+    ring_close(r);
+    while (!ring_is_empty(r)) {
+        sleep_ms(5);
     }
-    close(fd);
-
-    data->ready = 0;
-    const char *msg = "Hello from producer! PID: ";
-    snprintf(data->message, sizeof(data->message), "%s%d", msg, getpid());
-
-    __sync_synchronize();
-    data->ready = 1;
-
-    printf("Producer: message written. PID = %d\n", getpid());
-    printf("Press Enter to clean up...");
-    getchar();
-
-    munmap(data, SHM_SIZE);
-    shm_unlink(SHM_NAME);
-
-    printf("Producer: cleaned up.\n");
-    return 0;
+    sleep_ms(20);
+    if (region_destroy(name, r, sizeof *r) == -1) {
+        fprintf(stderr, "%s: destroy: %s\n", argv[0], strerror(errno));
+        status = 1;
+    }
+    return status;
 }

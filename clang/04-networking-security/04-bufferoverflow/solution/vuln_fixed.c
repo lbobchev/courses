@@ -1,36 +1,27 @@
-// Compile: gcc -fstack-protector-strong -o vuln_fixed vuln_fixed.c
 #include <stdio.h>
-#include <string.h>
+#include <unistd.h>
 
 void win(void)
 {
-    printf("You Win! Buffer overflow successful.\n");
+    printf("You win! Control flow hijacked.\n");
 }
 
-void vulnerable(void)
+static void vulnerable(void)
 {
     char buf[64];
+    ssize_t n;
 
     printf("Enter some text: ");
-
-    if (fgets(buf, sizeof(buf), stdin) == NULL) {
-        printf("Error reading input\n");
-        return;
-    }
-
-    size_t len = strlen(buf);
-    if (len > 0 && buf[len - 1] == '\n') {
-        buf[len - 1] = '\0';
-    }
-
+    n = read(0, buf, sizeof buf - 1);
+    if (n < 0)
+        n = 0;
+    buf[n] = '\0';
     printf("You entered: %s\n", buf);
 }
 
 int main(void)
 {
-    setbuf(stdout, NULL);
-    setbuf(stdin, NULL);
-
+    setbuf(stdout, nullptr);
     vulnerable();
     return 0;
 }

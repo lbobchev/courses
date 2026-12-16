@@ -1,0 +1,6 @@
+exit: 3
+last 3 lines:
+step 4
+step 5
+fatal: cannot continue
+wrapper exit: 3

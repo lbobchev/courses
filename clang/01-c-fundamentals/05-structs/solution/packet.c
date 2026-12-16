@@ -1,69 +1,98 @@
+#include "packet.h"
+
 #include <stdio.h>
-#include <stdint.h>
-#include <stddef.h>
 #include <string.h>
-#include <arpa/inet.h>
 
-struct __attribute__((packed)) EthHeader {
-    uint8_t  dest[6];
-    uint8_t  src[6];
-    uint16_t type;
-};
-
-struct __attribute__((packed)) IPv4Header {
-    uint8_t  version_ihl;
-    uint8_t  dscp_ecn;
-    uint16_t total_length;
-    uint16_t identification;
-    uint16_t flags_fragment;
-    uint8_t  ttl;
-    uint8_t  protocol;
-    uint16_t checksum;
-    uint8_t  src_ip[4];
-    uint8_t  dst_ip[4];
-};
-
-void print_mac(const uint8_t *mac)
+uint16_t read_be16(const uint8_t *p)
 {
-    printf("%02x:%02x:%02x:%02x:%02x:%02x",
-           mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    return (uint16_t)((p[0] << 8) | p[1]);
 }
 
-void print_ip(const uint8_t *ip)
+uint32_t read_be32(const uint8_t *p)
 {
-    printf("%d.%d.%d.%d", ip[0], ip[1], ip[2], ip[3]);
+    return ((uint32_t)p[0] << 24) | ((uint32_t)p[1] << 16) | ((uint32_t)p[2] << 8) | (uint32_t)p[3];
 }
 
-int main(void)
+void write_be16(uint8_t *p, uint16_t value)
 {
-    uint8_t raw_packet[] = {
-        0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF,
-        0x11, 0x22, 0x33, 0x44, 0x55, 0x66,
-        0x08, 0x00,
-        0x45, 0x00, 0x00, 0x3C, 0xAB, 0xCD,
-        0x40, 0x00, 0x40, 0x06, 0x00, 0x00,
-        0xC0, 0xA8, 0x01, 0x01, 0xC0, 0xA8, 0x01, 0x02
-    };
+    p[0] = (uint8_t)(value >> 8);
+    p[1] = (uint8_t)value;
+}
 
-    struct EthHeader *eth = (struct EthHeader *)raw_packet;
+void write_be32(uint8_t *p, uint32_t value)
+{
+    p[0] = (uint8_t)(value >> 24);
+    p[1] = (uint8_t)(value >> 16);
+    p[2] = (uint8_t)(value >> 8);
+    p[3] = (uint8_t)value;
+}
 
-    printf("Ethernet Header:\n");
-    printf("  Dest MAC: "); print_mac(eth->dest); printf("\n");
-    printf("  Src MAC:  "); print_mac(eth->src); printf("\n");
-    printf("  Type:     0x%04x\n", ntohs(eth->type));
+parse_status parse_eth(const uint8_t *data, size_t len, eth_header *out)
+{
+    if (len < ETH_HEADER_SIZE) {
+        return PARSE_TOO_SHORT;
+    }
+    memcpy(out->dest, data, 6);
+    memcpy(out->src, data + 6, 6);
+    out->ethertype = read_be16(data + 12);
+    return PARSE_OK;
+}
 
-    struct IPv4Header *ip = (struct IPv4Header *)(raw_packet + sizeof(struct EthHeader));
+parse_status parse_ipv4(const uint8_t *data, size_t len, ipv4_header *out)
+{
+    if (len < IPV4_MIN_HEADER_SIZE) {
+        return PARSE_TOO_SHORT;
+    }
+    uint8_t version = data[0] >> 4;
+    uint8_t ihl = data[0] & 0x0F;
+    if (version != 4) {
+        return PARSE_BAD_VERSION;
+    }
+    if (ihl < 5 || (size_t)ihl * 4 > len) {
+        return PARSE_BAD_IHL;
+    }
+    uint16_t flags_fragment = read_be16(data + 6);
+    out->version = version;
+    out->ihl = ihl;
+    out->dscp = data[1] >> 2;
+    out->ecn = data[1] & 0x03;
+    out->total_length = read_be16(data + 2);
+    out->identification = read_be16(data + 4);
+    out->flags = (uint8_t)(flags_fragment >> 13);
+    out->fragment_offset = flags_fragment & 0x1FFF;
+    out->ttl = data[8];
+    out->protocol = data[9];
+    out->checksum = read_be16(data + 10);
+    memcpy(out->src, data + 12, 4);
+    memcpy(out->dst, data + 16, 4);
+    return PARSE_OK;
+}
 
-    uint8_t ihl = ip->version_ihl & 0x0F;
-    uint16_t total_len = ntohs(ip->total_length);
+size_t format_mac(char *buf, size_t size, const uint8_t mac[static 6])
+{
+    int n = snprintf(buf, size, "%02x:%02x:%02x:%02x:%02x:%02x",
+                     mac[0], mac[1], mac[2], mac[3], mac[4], mac[5]);
+    return n < 0 ? 0 : (size_t)n;
+}
 
-    printf("\nIPv4 Header:\n");
-    printf("  IHL:          %u (32-bit words)\n", ihl);
-    printf("  Total Length: %u\n", total_len);
-    printf("  Protocol:     %u\n", ip->protocol);
-    printf("  TTL:          %u\n", ip->ttl);
-    printf("  Src IP:       "); print_ip(ip->src_ip); printf("\n");
-    printf("  Dst IP:       "); print_ip(ip->dst_ip); printf("\n");
+size_t format_ip(char *buf, size_t size, const uint8_t ip[static 4])
+{
+    int n = snprintf(buf, size, "%u.%u.%u.%u", ip[0], ip[1], ip[2], ip[3]);
+    return n < 0 ? 0 : (size_t)n;
+}
 
-    return 0;
+uint16_t ipv4_checksum(const uint8_t *header, size_t len)
+{
+    uint32_t sum = 0;
+    size_t i = 0;
+    for (; i + 1 < len; i += 2) {
+        sum += read_be16(header + i);
+    }
+    if (i < len) {
+        sum += (uint32_t)header[i] << 8;
+    }
+    while ((sum >> 16) != 0) {
+        sum = (sum & 0xFFFF) + (sum >> 16);
+    }
+    return (uint16_t)~sum;
 }

@@ -1,46 +1,28 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <sys/wait.h>
+#include "procs.h"
+
 #include <errno.h>
-int main(int argc, char *argv[]) {
-    if (argc < 2) {
-        fprintf(stderr, "Usage: %s <command> [args...]\n", argv[0]);
-        return 1;
+#include <stdio.h>
+#include <string.h>
+
+int main(int argc, char *argv[])
+{
+    bool use_spawn = argc > 1 && strcmp(argv[1], "--spawn") == 0;
+    int first = use_spawn ? 2 : 1;
+    if (argc <= first) {
+        fprintf(stderr, "Usage: %s [--spawn] <command> [args...]\n", argv[0]);
+        return 2;
     }
 
-    pid_t pid = fork();
-    if (pid == -1) {
-        perror("fork");
-        return 1;
+    proc_status status;
+    char *const *command = &argv[first];
+    int rc = use_spawn ? proc_run_spawn(command, &status) : proc_run_fork(command, &status);
+    if (rc == -1) {
+        fprintf(stderr, "%s: %s: %s\n", argv[0], command[0], strerror(errno));
+        return 127;
     }
 
-    if (pid == 0) {
-        execvp(argv[1], &argv[1]);
-        perror("execvp");
-        _exit(127);
-    }
-
-    int status;
-    for (;;) {
-        pid_t ret = waitpid(pid, &status, 0);
-        if (ret == -1) {
-            if (errno == EINTR) {
-                continue;
-            }
-            perror("waitpid");
-            return 1;
-        }
-        break;
-    }
-
-    if (WIFEXITED(status)) {
-        printf("Child exited with status %d\n", WEXITSTATUS(status));
-    } else if (WIFSIGNALED(status)) {
-        printf("Child killed by signal %d\n", WTERMSIG(status));
-    } else if (WIFSTOPPED(status)) {
-        printf("Child stopped by signal %d\n", WSTOPSIG(status));
-    }
-
+    char text[96];
+    (void)proc_describe(&status, text, sizeof text);
+    printf("Child %s\n", text);
     return 0;
 }

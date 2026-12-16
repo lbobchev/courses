@@ -1,28 +1,48 @@
-CC = gcc
-OPT = -O2
-WARN = -Wall -Wextra -std=c17 -g
-HARDEN = -fstack-protector-strong -D_FORTIFY_SOURCE=2 -fpie -pie
-LINK_HARDEN = -Wl,-z,relro,-z,now
-SANITIZE = -fsanitize=address -fsanitize=undefined
-CFLAGS = $(WARN) $(OPT) $(HARDEN) $(LINK_HARDEN) $(SANITIZE)
+CC      ?= gcc
+WARN    := -std=c23 -Wall -Wextra -Wpedantic -g
 
-TARGET = vuln_harden_fixed
+LAB     := -O0 -U_FORTIFY_SOURCE -fno-stack-protector -no-pie -z execstack
+CANARY  := -O0 -U_FORTIFY_SOURCE -fstack-protector-strong -no-pie
+STACK   := -fstack-protector-strong
+FORTIFY := -O2 -D_FORTIFY_SOURCE=3
+PIE     := -fPIE -pie
+LINK    := -Wl,-z,relro,-z,now -Wl,-z,noexecstack
+CET     := -fcf-protection=full -fstack-clash-protection
+HARDEN  := $(STACK) $(FORTIFY) $(PIE) $(LINK) $(CET)
 
-all: $(TARGET)
+VULN_WARN := -Wno-stringop-overflow -Wno-array-bounds -Wno-attribute-warning
 
-$(TARGET): $(TARGET).c
-	$(CC) $(CFLAGS) -o $@ $^
+all: vuln_lab vuln_canary vuln_hard vuln_hard.o
 
-check:
-	@echo "=== Checking hardening for $(TARGET) ==="
-	@echo "--- ELF Type (should be DYN for PIE) ---"
-	readelf -h $(TARGET) | grep Type
-	@echo "--- GNU_STACK (should be RW, not RWE for NX) ---"
-	readelf -l $(TARGET) | grep -A1 GNU_STACK
-	@echo "--- BIND_NOW (Full RELRO if present) ---"
-	readelf -d $(TARGET) | grep -E "BIND_NOW|FLAGS"
-	@echo "--- checksec output ---"
-	-checksec --file=$(TARGET) 2>/dev/null || echo "checksec not installed (pip install pwntools)"
+vuln_lab: vuln_harden.c
+	$(CC) $(WARN) $(VULN_WARN) $(LAB) -o $@ $<
+
+vuln_canary: vuln_harden.c
+	$(CC) $(WARN) $(VULN_WARN) $(CANARY) -o $@ $<
+
+vuln_hard: vuln_harden.c
+	$(CC) $(WARN) $(VULN_WARN) $(HARDEN) -o $@ $<
+
+vuln_hard.o: vuln_harden.c
+	$(CC) $(WARN) $(VULN_WARN) $(HARDEN) -c -o $@ $<
+
+test_input: tests/test_input.c safe_input.c safe_input.h
+	$(CC) $(WARN) $(HARDEN) -o $@ tests/test_input.c safe_input.c
+
+safe_demo: safe_demo.c safe_input.c safe_input.h
+	$(CC) $(WARN) $(HARDEN) -o $@ safe_demo.c safe_input.c
+
+check: vuln_hard vuln_hard.o
+	@readelf -h vuln_hard | grep Type
+	@readelf -lW vuln_hard | grep -E 'GNU_STACK|GNU_RELRO'
+	@readelf -d vuln_hard | grep -E 'BIND_NOW|FLAGS'
+	@readelf -sW vuln_hard | grep -E '__stack_chk_fail|_chk'
+	@readelf -n vuln_hard.o | grep -E 'IBT|SHSTK'
+
+test: all test_input safe_demo
+	tests/run.sh
 
 clean:
-	rm -f $(TARGET)
+	rm -f vuln_lab vuln_canary vuln_hard vuln_hard.o test_input safe_demo
+
+.PHONY: all check test clean

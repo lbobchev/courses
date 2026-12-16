@@ -1,6 +1,4 @@
-// Compile: gcc -o vuln_fmt_fixed vuln_fmt_fixed.c
 #include <stdio.h>
-#include <string.h>
 
 void win(void)
 {
@@ -9,24 +7,22 @@ void win(void)
 
 int can_win = 0;
 
-int main(int argc, char *argv[])
+int main(void)
 {
     char buf[256];
 
-    setbuf(stdout, NULL);
+    setbuf(stdout, nullptr);
 
     printf("Enter your input: ");
-    if (fgets(buf, sizeof(buf), stdin) == NULL) {
+    if (fgets(buf, sizeof buf, stdin) == nullptr)
         return 1;
-    }
 
     printf("%s", buf);
 
-    if (can_win) {
+    if (can_win)
         win();
-    } else {
+    else
         printf("can_win is still 0\n");
-    }
 
     return 0;
 }

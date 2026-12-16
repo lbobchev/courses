@@ -1,127 +1,171 @@
 #include "sensor.h"
 
-static uint8_t simulated_temp_msb = 0x1A;
-static uint8_t simulated_temp_lsb = 0xB0;
+constexpr uint8_t CRC8_POLY = 0x07;
+constexpr unsigned RESET_DELAY_MS = 2;
+constexpr unsigned CONFIG_DELAY_MS = 1;
 
-static uint8_t crc8(const uint8_t *data, size_t len)
+uint8_t sensor_crc8(const uint8_t *data, size_t len)
 {
     uint8_t crc = 0;
     for (size_t i = 0; i < len; i++) {
         crc ^= data[i];
-        for (int bit = 0; bit < 8; bit++) {
-            if (crc & 0x80)
-                crc = (uint8_t)((crc << 1) ^ 0x8C);
-            else
-                crc <<= 1;
-        }
+        for (int bit = 0; bit < 8; bit++)
+            crc = (crc & 0x80) ? (uint8_t)((crc << 1) ^ CRC8_POLY) : (uint8_t)(crc << 1);
     }
     return crc;
 }
 
-static int i2c_write_reg(uint8_t addr, uint8_t reg, uint8_t val)
+int32_t sensor_raw_to_milli_c(uint16_t raw)
 {
-    (void)addr;
-    (void)reg;
-    (void)val;
-    return 0;
+    int32_t v = raw & 0xFFF0u;
+    if (v & 0x8000)
+        v -= 0x10000;
+    return v / 16 * 625 / 10;
 }
 
-static int i2c_read_regs(uint8_t addr, uint8_t reg, uint8_t *buf, size_t len)
+static sensor_status from_bus(int rc)
 {
-    if (reg == REG_WHO_AM_I && len == 1) {
-        buf[0] = WHO_AM_I_VAL;
-        return 0;
+    switch (rc) {
+    case I2C_OK:
+        return SENSOR_OK;
+    case I2C_TIMEOUT:
+        return SENSOR_ERR_TIMEOUT;
+    default:
+        return SENSOR_ERR_NACK;
     }
-
-    if (reg == REG_TEMP && len == 2) {
-        buf[0] = simulated_temp_msb;
-        buf[1] = simulated_temp_lsb;
-
-        simulated_temp_lsb += 8;
-        if (simulated_temp_lsb < 8)
-            simulated_temp_msb++;
-
-        return 0;
-    }
-
-    (void)addr;
-    return 0;
 }
 
-int sensor_init(sensor_ctx_t *ctx)
+sensor_status sensor_init(sensor_ctx_t *ctx, const i2c_bus_t *bus)
 {
-    if (!ctx)
-        return -1;
+    if (!ctx || !bus || !bus->read_regs || !bus->write_reg || !bus->delay_ms)
+        return SENSOR_ERR_ARG;
 
-    uint8_t whoami = 0;
-    if (i2c_read_regs(SENSOR_I2C_ADDR, REG_WHO_AM_I, &whoami, 1) != 0)
-        return -1;
-
-    if (whoami != WHO_AM_I_VAL)
-        return -1;
-
-    if (i2c_write_reg(SENSOR_I2C_ADDR, REG_CONFIG, CONFIG_RESET) != 0)
-        return -1;
-
-    for (volatile int d = 0; d < 1000; d++) { }
-
-    if (i2c_write_reg(SENSOR_I2C_ADDR, REG_CONFIG,
-                      CONFIG_CONTINUOUS | CONFIG_CR_12BIT) != 0)
-        return -1;
-
-    for (volatile int d = 0; d < 1000; d++) { }
-
+    ctx->initialized = false;
+    ctx->bus = bus;
     ctx->head = 0;
     ctx->tail = 0;
-    ctx->initialized = 1;
 
-    return 0;
+    uint8_t id = 0;
+    sensor_status st = from_bus(bus->read_regs(bus->ctx, SENSOR_I2C_ADDR, REG_WHO_AM_I, &id, 1));
+    if (st != SENSOR_OK)
+        return st;
+    if (id != WHO_AM_I_VAL)
+        return SENSOR_ERR_ID;
+
+    st = from_bus(bus->write_reg(bus->ctx, SENSOR_I2C_ADDR, REG_CONFIG, CONFIG_RESET));
+    if (st != SENSOR_OK)
+        return st;
+    bus->delay_ms(bus->ctx, RESET_DELAY_MS);
+
+    st = from_bus(bus->write_reg(bus->ctx, SENSOR_I2C_ADDR, REG_CONFIG,
+                                 CONFIG_CONTINUOUS | CONFIG_RES_12BIT));
+    if (st != SENSOR_OK)
+        return st;
+    bus->delay_ms(bus->ctx, CONFIG_DELAY_MS);
+
+    ctx->initialized = true;
+    return SENSOR_OK;
 }
 
-int sensor_read_temp(sensor_ctx_t *ctx)
+sensor_status sensor_read_temp(sensor_ctx_t *ctx)
 {
-    if (!ctx || !ctx->initialized)
-        return -1;
-
-    uint8_t buf[2];
-    if (i2c_read_regs(SENSOR_I2C_ADDR, REG_TEMP, buf, 2) != 0)
-        return -1;
-
-    int16_t temp = (int16_t)(((uint16_t)buf[0] << 8) | buf[1]);
+    if (!ctx)
+        return SENSOR_ERR_ARG;
+    if (!ctx->initialized)
+        return SENSOR_ERR_NOT_INIT;
 
     size_t next = (ctx->tail + 1) % SAMPLE_BUF_SIZE;
     if (next == ctx->head)
-        return -1;
+        return SENSOR_ERR_FULL;
 
-    ctx->samples[ctx->tail] = temp;
+    uint8_t buf[2];
+    sensor_status st = from_bus(ctx->bus->read_regs(ctx->bus->ctx, SENSOR_I2C_ADDR, REG_TEMP, buf, 2));
+    if (st != SENSOR_OK)
+        return st;
+
+    ctx->samples[ctx->tail] = (uint16_t)((uint16_t)buf[0] << 8 | buf[1]);
     ctx->tail = next;
-
-    return 0;
+    return SENSOR_OK;
 }
 
-int sensor_build_frame(sensor_ctx_t *ctx, uint8_t *frame, size_t frame_size)
+size_t sensor_sample_count(const sensor_ctx_t *ctx)
 {
-    if (!ctx || !ctx->initialized || !frame)
-        return -1;
+    return (ctx->tail + SAMPLE_BUF_SIZE - ctx->head) % SAMPLE_BUF_SIZE;
+}
 
-    if (frame_size < FRAME_SIZE)
-        return -1;
+sensor_status sensor_average_milli_c(const sensor_ctx_t *ctx, int32_t *out)
+{
+    if (!ctx || !out)
+        return SENSOR_ERR_ARG;
+    size_t n = sensor_sample_count(ctx);
+    if (n == 0)
+        return SENSOR_ERR_EMPTY;
 
+    int64_t sum = 0;
+    for (size_t i = 0; i < n; i++)
+        sum += sensor_raw_to_milli_c(ctx->samples[(ctx->head + i) % SAMPLE_BUF_SIZE]);
+    *out = (int32_t)(sum / (int64_t)n);
+    return SENSOR_OK;
+}
+
+sensor_status sensor_build_frame(sensor_ctx_t *ctx, uint8_t *frame, size_t frame_size)
+{
+    if (!ctx || !frame || frame_size < FRAME_SIZE)
+        return SENSOR_ERR_ARG;
+    if (!ctx->initialized)
+        return SENSOR_ERR_NOT_INIT;
     if (ctx->head == ctx->tail)
-        return -1;
+        return SENSOR_ERR_EMPTY;
 
-    int16_t temp = ctx->samples[ctx->head];
+    uint16_t raw = ctx->samples[ctx->head];
     ctx->head = (ctx->head + 1) % SAMPLE_BUF_SIZE;
-
-    uint8_t temp_msb = (uint8_t)((uint16_t)temp >> 8);
-    uint8_t temp_lsb = (uint8_t)(temp & 0xFF);
 
     frame[0] = FRAME_SYNC1;
     frame[1] = FRAME_SYNC2;
     frame[2] = FRAME_PAYLOAD_SIZE;
-    frame[3] = temp_msb;
-    frame[4] = temp_lsb;
-    frame[5] = crc8(frame + 2, FRAME_PAYLOAD_SIZE + 1);
+    frame[3] = (uint8_t)(raw >> 8);
+    frame[4] = (uint8_t)(raw & 0xFF);
+    frame[5] = sensor_crc8(frame + 2, 1u + FRAME_PAYLOAD_SIZE);
+    return SENSOR_OK;
+}
 
-    return FRAME_SIZE;
+sensor_status sensor_parse_frame(const uint8_t *frame, size_t len, uint16_t *raw)
+{
+    if (!frame || !raw)
+        return SENSOR_ERR_ARG;
+    if (len != FRAME_SIZE)
+        return SENSOR_ERR_FRAME;
+    if (frame[0] != FRAME_SYNC1 || frame[1] != FRAME_SYNC2 || frame[2] != FRAME_PAYLOAD_SIZE)
+        return SENSOR_ERR_FRAME;
+    if (sensor_crc8(frame + 2, 1u + FRAME_PAYLOAD_SIZE) != frame[5])
+        return SENSOR_ERR_CRC;
+    *raw = (uint16_t)((uint16_t)frame[3] << 8 | frame[4]);
+    return SENSOR_OK;
+}
+
+const char *sensor_status_str(sensor_status status)
+{
+    switch (status) {
+    case SENSOR_OK:
+        return "ok";
+    case SENSOR_ERR_ARG:
+        return "bad argument";
+    case SENSOR_ERR_NACK:
+        return "device did not acknowledge";
+    case SENSOR_ERR_TIMEOUT:
+        return "bus timeout";
+    case SENSOR_ERR_ID:
+        return "wrong device id";
+    case SENSOR_ERR_NOT_INIT:
+        return "sensor not initialized";
+    case SENSOR_ERR_FULL:
+        return "sample buffer full";
+    case SENSOR_ERR_EMPTY:
+        return "no sample";
+    case SENSOR_ERR_FRAME:
+        return "bad frame";
+    case SENSOR_ERR_CRC:
+        return "bad checksum";
+    }
+    return "unknown";
 }

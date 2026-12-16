@@ -1,32 +1,37 @@
 #ifndef UART_H
 #define UART_H
 
+#include <stddef.h>
 #include <stdint.h>
 
-// TODO: Define UART register offsets
-#define UART_DR_OFFSET  0x00
-#define UART_SR_OFFSET  0x04
-#define UART_CR_OFFSET  0x08
+// TODO(1): make every member volatile so the compiler does not cache or drop accesses.
+typedef struct {
+    uint32_t dr;
+    uint32_t sr;
+    uint32_t cr;
+} uart_regs;
 
-// TODO: Define bit masks
-// SR: bit 5 = TX_READY, bit 6 = RX_READY
-#define UART_SR_TX_READY  (1 << 5)
-#define UART_SR_RX_READY  (1 << 6)
+static_assert(sizeof(uart_regs) == 12);
+static_assert(offsetof(uart_regs, dr) == 0x00);
+static_assert(offsetof(uart_regs, sr) == 0x04);
+static_assert(offsetof(uart_regs, cr) == 0x08);
 
-// CR: bit 0 = TX_ENABLE, bit 1 = RX_ENABLE, bits 8..15 = BAUD_DIV
-#define UART_CR_TX_ENABLE  (1 << 0)
-#define UART_CR_RX_ENABLE  (1 << 1)
-#define UART_CR_BAUD_SHIFT 8
-#define UART_CR_BAUD_MASK  0xFF
+constexpr uint32_t UART_SR_TX_READY = 1u << 5;
+constexpr uint32_t UART_SR_RX_READY = 1u << 6;
 
-// TODO: Define UART base address as a volatile struct pointer
-// typedef volatile struct { ... } uart_regs;
-// #define UART_BASE ((uart_regs *)0x40001000)
+constexpr uint32_t UART_CR_TX_ENABLE = 1u << 0;
+constexpr uint32_t UART_CR_RX_ENABLE = 1u << 1;
+constexpr unsigned UART_CR_BAUD_SHIFT = 8;
+constexpr uint32_t UART_CR_BAUD_MASK = 0xFFu << UART_CR_BAUD_SHIFT;
 
-// UART driver API
-void uart_init(uint32_t base_addr, uint8_t baud_div);
-void uart_putchar(uint32_t base_addr, char c);
-char uart_getchar(uint32_t base_addr);
-void uart_puts(uint32_t base_addr, const char *str);
+constexpr unsigned UART_POLL_LIMIT = 1000;
 
-#endif // UART_H
+void reg_modify(volatile uint32_t *reg, uint32_t mask, uint32_t value);
+
+void uart_init(uart_regs *uart, uint8_t baud_div);
+void uart_set_baud(uart_regs *uart, uint8_t baud_div);
+[[nodiscard]] bool uart_putchar(uart_regs *uart, char c);
+[[nodiscard]] bool uart_getchar(uart_regs *uart, char *out);
+size_t uart_puts(uart_regs *uart, const char *str);
+
+#endif
